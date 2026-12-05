@@ -67,11 +67,11 @@ I started by visiting the Wareville Gazette website:
 http://10.130.187.250/
 ```
 
-The homepage contained several navigation links, including the staff page, harbour page, council page, and notices page. It also displayed information about the Gazette's staff and their articles.
+The homepage contained several navigation links, including the staff page, harbour page, council page, and notices page. It also displayed information about people working for the newspaper and their articles.
 
-This provided an initial source of information about people working for the newspaper.
+This provided an initial source of information about the Gazette's staff.
 
-📸 **Screenshot:** `01-gazette-homepage.png`
+![Wareville Gazette homepage](01-gazette-homepage.png)
 
 ---
 
@@ -123,7 +123,7 @@ The archive also contained a link to the Gazette's annual report:
 /archive/WarevilleGazetteAnnualReport2025.pdf
 ```
 
-📸 **Screenshot:** `02-contributor-archive.png`
+![Contributor archive](02-contributor-archive.png)
 
 ---
 
@@ -147,9 +147,9 @@ This revealed the username stored as the document's author.
 
 > 💡 PDF metadata can expose information such as the author, title, creation date, modification date, and software used to create a document.
 
-> ✅ **Answer:** `jfrostwood`
+![PDF source showing author metadata](03-pdf-source-metadata.png)
 
-📸 **Screenshot:** `03-pdf-source-metadata.png`
+> ✅ **Answer:** `jfrostwood`
 
 ---
 
