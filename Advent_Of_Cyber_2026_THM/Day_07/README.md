@@ -157,7 +157,7 @@ h2 {
 | # | Question | Answer |
 |---|---|---|
 | 1 | What language defines the structure of web pages and uses tags like `<p>`? | `HTML` |
-| 2 | What is the hexadecimal background color shown in the website's source code? | `[INSERT THE VALUE FROM THE CODE TAB]` |
+| 2 | What is the hexadecimal background color shown in the website's source code? | `#fdf6e3` |
 | 3 | What language can be used for web page animation and interactivity? | `JavaScript` |
 
 ---
@@ -281,7 +281,7 @@ This tab displays the HTTP communication generated when accessing the phishing w
 | Question | Answer |
 |---|---|
 | Language defining web page structure | `HTML` |
-| Website background color | `[INSERT THE VALUE FROM THE CODE TAB]` |
+| Website background color | `#fdf6e3` |
 | Language for animations and interactivity | `JavaScript` |
 | Malicious domain IP address | `10.10.87.42` |
 | User-Agent | `Mozilla/5.0` |
