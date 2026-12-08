@@ -50,7 +50,7 @@ A hidden page can still be accessed directly if its URL is known. Directory brut
 I started by running Gobuster against the target website using the common DIRB wordlist.
 
 ```bash
-gobuster dir -u http://10.128.190.130 -w /usr/share/wordlists/dirb/common.txt
+gobuster dir -u http://10.128.140.114 -w /usr/share/wordlists/dirb/common.txt
 ```
 
 **Command breakdown:**
@@ -78,7 +78,7 @@ The scan revealed the following interesting path:
 I opened the discovered path in the browser:
 
 ```text
-http://10.128.190.130/admin
+http://10.128.140.114/admin
 ```
 
 This redirected me to The Wareville Gazette's admin login page.
@@ -94,7 +94,7 @@ However, discovering the login page was not enough. I still needed valid credent
 I ran Gobuster again, this time adding the `-x env` option to search for files with the `.env` extension.
 
 ```bash
-gobuster dir -u http://10.128.190.130 -w /usr/share/wordlists/dirb/common.txt -x env
+gobuster dir -u http://10.128.140.114 -w /usr/share/wordlists/dirb/common.txt -x env
 ```
 
 > 💡 The `-x env` option makes Gobuster test wordlist entries with the `.env` extension as well.
@@ -110,7 +110,7 @@ The scan discovered:
 I retrieved the exposed configuration file using `curl`:
 
 ```bash
-curl http://10.128.190.130/config.env
+curl http://10.128.140.114/config.env
 ```
 
 The file disclosed the CMS credentials:
