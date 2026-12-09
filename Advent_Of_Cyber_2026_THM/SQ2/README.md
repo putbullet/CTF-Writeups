@@ -397,7 +397,7 @@ BCA-BGHCD
 
 The following screenshot shows the terminal after the automated solution completed and the final board was verified.
 
-![Final solved game terminal](ransommit)
+![Final solved game terminal](ransommit.png)
 
 ---
 
