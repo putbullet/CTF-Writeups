@@ -40,6 +40,8 @@ What's the schedule for the Wareville town hall meeting?
 
 > ✅ The chatbot responded with public information about the next town hall meeting, including its date, time, location, and expected agenda.
 
+![WarevilleBot chatbot interaction](chatbot.png)
+
 ### 2. Exploiting Prompt Injection
 
 The objective was to discover information that WarevilleBot had been instructed **not** to disclose.
