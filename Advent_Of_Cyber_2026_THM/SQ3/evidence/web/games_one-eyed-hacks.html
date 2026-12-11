@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One Eyed Hacks</title>
+<!--
+  One Eyed Hacks - Cypher Creek's members-only parlour.
+  One self-contained file: vanilla HTML/CSS/JS + <canvas>. No external assets,
+  fonts, images or audio files. All art is drawn on canvas, all sound is WebAudio.
+
+  Screens:  Lobby  ->  Matchmaking (simulated)  ->  Pool table (UK reds & yellows)
+  The "community" opponent is a local, deliberately clumsy AI wearing a
+  neighbour's handle from COMMUNITY_HANDLES below.
+-->
+<style>
+  html, body { margin: 0; }
+  body {
+    /* velvet curtain backdrop: repeating folds + a dim spotlight */
+    background-color: #2a0007;
+    background-image:
+      radial-gradient(ellipse at 50% 0%, rgba(255,60,80,.18), transparent 60%),
+      repeating-linear-gradient(90deg, #3d000c 0 14px, #26000a 14px 26px, #520514 26px 44px, #2e0009 44px 58px, #42000e 58px 70px);
+    color: #e9d9c0;
+    font: 12px Tahoma, Verdana, sans-serif;
+    min-width: 840px;
+    padding-bottom: 30px;
+  }
+  a { color: #ffcf6b; }
+  .wrap { width: 820px; margin: 0 auto; }
+
+  /* chunky dark bevelled panels with a tiled diamond texture */
+  .panel {
+    background-color: #1d0508;
+    background-image:
+      linear-gradient(45deg, rgba(255,255,255,.025) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.025) 75%),
+      linear-gradient(45deg, rgba(255,255,255,.025) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.025) 75%);
+    background-size: 16px 16px; background-position: 0 0, 8px 8px;
+    border: 3px solid; border-color: #8a3a2c #0c0102 #0c0102 #8a3a2c;
+    box-shadow: 0 0 0 1px #000, 4px 4px 0 rgba(0,0,0,.5);
+    margin-top: 10px;
+  }
+  .panel h3 {
+    margin: 0; padding: 4px 8px; font: bold 12px Tahoma, sans-serif; letter-spacing: 1px;
+    color: #ffe2a0; background: linear-gradient(90deg, #6a0d18, #2a0308);
+    border-bottom: 1px solid #000; text-transform: uppercase;
+  }
+  .panel .in { padding: 8px 10px; }
+
+  .neon {
+    color: #ff4060; font: bold 46px Georgia, 'Times New Roman', serif; letter-spacing: 4px;
+    text-shadow: 0 0 4px #ff2050, 0 0 12px #ff2050, 0 0 26px #b0002a;
+    animation: flicker 6s infinite;
+  }
+  @keyframes flicker { 0%, 92%, 96%, 100% { opacity: 1; } 93%, 95% { opacity: .55; } 94% { opacity: .9; } }
+  .tag {
+    display: inline-block; padding: 0 4px; font: bold 10px Tahoma, sans-serif; color: #fff;
+    background: #d00020; border: 1px solid #ff8a9a; vertical-align: middle;
+    animation: blink 1s steps(2, start) infinite;
+  }
+  .tag.gold { background: #a87a10; border-color: #ffe08a; }
+  @keyframes blink { to { visibility: hidden; } }
+
+  .btn {
+    display: inline-block; cursor: pointer; user-select: none;
+    font: bold 13px Tahoma, sans-serif; color: #2a0006; padding: 6px 14px;
+    background: linear-gradient(#ffe7a6, #d8a640); text-decoration: none;
+    border: 3px solid; border-color: #fff3cc #6a4a08 #6a4a08 #fff3cc;
+  }
+  .btn:active { border-color: #6a4a08 #fff3cc #fff3cc #6a4a08; }
+  .btn.dark { color: #ffe2a0; background: linear-gradient(#5a0c16, #2a0308); border-color: #9a4a3a #120203 #120203 #9a4a3a; }
+  .btn.big { font-size: 20px; padding: 12px 28px; letter-spacing: 1px; box-shadow: 0 0 18px rgba(255,180,60,.45); }
+
+  /* ---------- lobby ---------- */
+  #header { display: flex; align-items: center; gap: 18px; padding: 14px 16px; }
+  #header .ttl { flex: 1; }
+  #header .tagline { font: italic 18px Georgia, serif; color: #ffcf6b; margin-top: 2px; }
+  #header .sub { color: #b89a86; margin-top: 4px; }
+  #member { width: 190px; font-size: 11px; }
+  #member input {
+    width: 170px; margin: 4px 0; font: 12px 'Courier New', monospace; color: #3cff7a; background: #000;
+    border: 2px solid; border-color: #0c0102 #8a3a2c #8a3a2c #0c0102; padding: 3px;
+  }
+  .navbar { display: flex; gap: 2px; padding: 3px; }
+  .navbar span, .navbar a {
+    flex: 1; text-align: center; padding: 4px; font-weight: bold; color: #ffe2a0; text-decoration: none;
+    background: #3a0710; border: 2px solid; border-color: #8a3a2c #0c0102 #0c0102 #8a3a2c;
+  }
+  .navbar .on { background: #7a0e1e; }
+  marquee { color: #ffcf6b; font: bold 12px 'Courier New', monospace; padding: 4px 0; }
+  #floor { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 12px; }
+  .cab {
+    position: relative; text-align: center; padding: 8px 6px 10px; overflow: hidden;
+    background: linear-gradient(#3a0a12, #160204);
+    border: 3px solid; border-color: #a0503a #0c0102 #0c0102 #a0503a;
+  }
+  .cab canvas { display: block; margin: 0 auto 6px; background: #0a0102; border: 2px solid; border-color: #0c0102 #8a3a2c #8a3a2c #0c0102; }
+  .cab b { display: block; font: bold 15px Georgia, serif; color: #ffe2a0; }
+  .cab small { color: #b89a86; }
+  .cab.live { cursor: pointer; box-shadow: 0 0 14px rgba(60,255,120,.35); }
+  .cab.live:hover { border-color: #ffe08a #3a1a08 #3a1a08 #ffe08a; }
+  .cab .soon {
+    position: absolute; top: 46px; left: -30px; right: -30px; transform: rotate(-14deg);
+    background: rgba(160,0,24,.88); color: #fff; font: bold 14px Tahoma, sans-serif; letter-spacing: 2px;
+    border-top: 2px solid #ff8a9a; border-bottom: 2px solid #ff8a9a; padding: 3px 0;
+  }
+  .cab.dim canvas { filter: grayscale(.6) brightness(.6); }
+  #cta { text-align: center; padding: 6px 0 16px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .cols ul { margin: 0; padding-left: 16px; line-height: 1.6; }
+  .dot { display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: #3cff7a; box-shadow: 0 0 5px #3cff7a; }
+  .dot.away { background: #ffb020; box-shadow: 0 0 5px #ffb020; }
+  .dot.busy { background: #ff3050; box-shadow: 0 0 5px #ff3050; }
+  #footer { text-align: center; color: #8a6a5a; font-size: 11px; margin-top: 14px; line-height: 1.7; }
+  .counter { font: bold 13px 'Courier New', monospace; color: #3cff7a; background: #000; padding: 1px 5px; border: 2px inset #555; }
+
+  /* ---------- matchmaking ---------- */
+  #mm .in { display: flex; gap: 18px; align-items: flex-start; padding: 18px; }
+  #mmLog {
+    height: 190px; overflow: hidden; background: #000; color: #3cff7a; padding: 6px 8px;
+    font: 12px/1.45 'Courier New', monospace;
+    border: 2px solid; border-color: #0c0102 #8a3a2c #8a3a2c #0c0102;
+  }
+  #mmTitle { font: bold 20px Georgia, serif; color: #ffe2a0; margin-bottom: 8px; min-height: 26px; }
+  #mmBar { height: 14px; background: #000; border: 2px solid; border-color: #0c0102 #8a3a2c #8a3a2c #0c0102; margin-top: 10px; }
+  #mmBar div { height: 100%; width: 0; background: repeating-linear-gradient(90deg, #ffcf6b 0 10px, #c08a20 10px 14px); }
+  #mmMatch { display: none; align-items: center; gap: 10px; margin-top: 10px; font: bold 16px Georgia, serif; color: #3cff7a; }
+
+  /* ---------- table ---------- */
+  #hud { display: flex; align-items: stretch; gap: 8px; padding: 8px; }
+  .plate {
+    width: 230px; display: flex; gap: 8px; align-items: center; padding: 6px;
+    background: #12030a; border: 2px solid; border-color: #0c0102 #8a3a2c #8a3a2c #0c0102;
+  }
+  .plate.turn { box-shadow: 0 0 0 2px #ffcf6b, 0 0 14px rgba(255,200,90,.6); }
+  .plate .nm { font: bold 14px Georgia, serif; color: #ffe2a0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .plate .grp { font-size: 11px; color: #b89a86; margin: 2px 0 3px; }
+  .plate .balls span { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 2px; border: 1px solid #000; }
+  .plate .balls span.gone { opacity: .18; }
+  #turnBox { flex: 1; text-align: center; background: #000; padding: 6px; border: 2px solid; border-color: #0c0102 #8a3a2c #8a3a2c #0c0102; }
+  #turnTxt { font: bold 16px Georgia, serif; color: #ff4060; text-shadow: 0 0 8px #ff2050; }
+  #msg { font: 12px 'Courier New', monospace; color: #3cff7a; margin-top: 4px; min-height: 30px; }
+  #tableWrap { position: relative; width: 800px; margin: 0 auto; line-height: 0; border: 3px solid; border-color: #0c0102 #8a3a2c #8a3a2c #0c0102; }
+  #table { display: block; width: 800px; height: 460px; cursor: crosshair; }
+  #result {
+    position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(10,0,2,.72); line-height: normal;
+  }
+  #result .box { text-align: center; padding: 20px 34px; }
+  #result .neon { font-size: 40px; }
+  #tableBar { display: flex; gap: 8px; align-items: center; padding: 8px; }
+  #tableBar .hint { flex: 1; color: #b89a86; font-size: 11px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- =================================== LOBBY =================================== -->
+<section id="lobby">
+  <div class="panel" id="header">
+    <canvas id="logo" width="112" height="156"></canvas>
+    <div class="ttl">
+      <div class="neon">ONE EYED HACKS</div>
+      <div class="tagline">Keep one eye open.</div>
+      <div class="sub">A private parlour for the gentlefolk of Cypher Creek &middot; Members only &middot; Est. 1998</div>
+    </div>
+    <div id="member">
+      <b style="color:#ffe2a0">&#9824; MEMBER HANDLE</b><br>
+      <input id="handle" maxlength="20" placeholder="Guest" autocomplete="off">
+      <div>Members online: <span class="counter" id="online">23</span> <span class="tag">LIVE</span></div>
+    </div>
+  </div>
+
+  <div class="panel navbar">
+    <span class="on">The Floor</span><span>House Rules</span><span>Members' Lounge</span><span>The Back Room</span>
+    <a href="/">&laquo; Cyberspace</a>
+  </div>
+
+  <div class="panel"><marquee scrollamount="3">&#9830; TONIGHT: COMMUNITY POOL NIGHT &mdash; challenge a neighbour at the tables &#9830; Slots &amp; Blackjack arriving soon &#9830; Jackets required after 9pm &#9830; What happens at the tables stays at the tables &#9830;</marquee></div>
+
+  <div class="panel">
+    <h3>&#9827; The Casino Floor</h3>
+    <div id="floor">
+      <div class="cab live" id="cabPool"><canvas id="icoPool" width="150" height="96"></canvas><b>Pool <span class="tag">LIVE</span></b><small>Reds &amp; Yellows &middot; 3 tables open</small></div>
+      <div class="cab dim"><canvas id="icoSlots" width="150" height="96"></canvas><b>Slots</b><small>The One-Eyed Bandit</small><div class="soon">COMING SOON</div></div>
+      <div class="cab dim"><canvas id="icoBJ" width="150" height="96"></canvas><b>Blackjack</b><small>Dealer stands on 17</small><div class="soon">COMING SOON</div></div>
+      <div class="cab dim"><canvas id="icoFive" width="150" height="96"></canvas><b>Five-Card</b><small>Jacks are wild</small><div class="soon">COMING SOON</div></div>
+    </div>
+    <div id="cta"><span class="btn big" id="playBtn">&#9824; PLAY POOL WITH THE COMMUNITY &#9824;</span><br>
+      <small style="color:#b89a86">You'll be matched with a Cypher Creek member who's free for a frame.</small></div>
+  </div>
+
+  <div class="cols">
+    <div class="panel"><h3>&#9829; House Rules</h3><div class="in"><ul>
+      <li>7 reds, 7 yellows, 1 black.</li>
+      <li>First colour potted is yours.</li>
+      <li>Pot your own &rarr; shoot again.</li>
+      <li>Foul (scratch, or miss everything) &rarr; cue ball reset, turn passes.</li>
+      <li>Clear your colour, then sink the black to win.</li>
+      <li>Black too early? The house wins.</li>
+    </ul></div></div>
+    <div class="panel"><h3>&#9830; In the Parlour Tonight</h3><div class="in" id="regulars"></div></div>
+    <div class="panel"><h3>&#9824; Your Recent Frames</h3><div class="in" id="recent"></div></div>
+  </div>
+
+  <div id="footer">
+    One Eyed Hacks is a members' establishment. No cameras beyond this point.<br>
+    You are guest number <span class="counter" id="hits">000000</span> &middot; Best viewed at 800&times;600 in 256 colours<br>
+    <a href="/">&laquo; Back to the CypherCreek Cyberspace</a>
+  </div>
+</section>
+
+<!-- ================================ MATCHMAKING ================================ -->
+<section id="mm" hidden>
+  <div class="panel">
+    <h3>&#9824; Community Pool &mdash; Finding a Table</h3>
+    <div class="in">
+      <canvas id="spinner" width="170" height="170"></canvas>
+      <div style="flex:1">
+        <div id="mmTitle">Searching the Creek for an opponent</div>
+        <div id="mmLog"></div>
+        <div id="mmMatch"><canvas id="mmAvatar" width="40" height="40"></canvas><span id="mmMatchTxt"></span></div>
+        <div id="mmBar"><div></div></div>
+        <div style="margin-top:12px"><span class="btn dark" id="mmCancel">Cancel</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================== TABLE ==================================== -->
+<section id="game" hidden>
+  <div class="panel" style="padding-bottom:8px">
+    <h3>&#9824; One Eyed Hacks &mdash; Community Pool &middot; Table 3</h3>
+    <div id="hud">
+      <div class="plate" id="plate0"><canvas width="36" height="36"></canvas><div style="min-width:0"><div class="nm"></div><div class="grp"></div><div class="balls"></div></div></div>
+      <div id="turnBox"><div id="turnTxt"></div><div id="msg"></div></div>
+      <div class="plate" id="plate1"><canvas width="36" height="36"></canvas><div style="min-width:0"><div class="nm"></div><div class="grp"></div><div class="balls"></div></div></div>
+    </div>
+    <div id="tableWrap">
+      <canvas id="table" width="800" height="460"></canvas>
+      <div id="result"><div class="panel box">
+        <div class="neon" id="resTitle">YOU WIN</div>
+        <div id="resWhy" style="font:italic 15px Georgia,serif;color:#ffcf6b;margin:8px 0 16px"></div>
+        <span class="btn" id="resNew">New Match</span> <span class="btn dark" id="resLobby">Back to Lobby</span>
+      </div></div>
+    </div>
+    <div id="tableBar">
+      <div class="hint">Aim: point at a ball, then click &amp; pull back to set power &mdash; or drag back from the cue ball like a slingshot. Keys: &larr;/&rarr; aim (Shift = fine), &uarr;/&darr; power, Space shoot, Esc cancel.</div>
+      <span class="btn dark" id="sndBtn">Sound: On</span>
+      <span class="btn" id="newBtn">New Match</span>
+      <span class="btn dark" id="lobbyBtn">Lobby</span>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<script>
+'use strict';
+
+/* =============================================================================
+   CONFIG - community roster (placeholder: swap in the final handles here)
+   ============================================================================= */
+const COMMUNITY_HANDLES = [
+  "MissAshgrove", "GraniteGus", "CobbleBakes", "TumbleTom", "PennyPinesReads", "DotMatrix",
+  "F1r3wall_Phil", "PubKev", "EdnaInk", "martha_walks", "olive_runs", "dot_rides",
+  "ivy_cycles", "kev.malone",
+];
+const BUSY_EXCUSES = ["in a frame", "away from keyboard", "at the bar", "not answering", "busy", "idle 14 min", "declined"];
+
+const $ = id => document.getElementById(id);
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function gauss() { return (Math.random() + Math.random() + Math.random() - 1.5) / 0.5; } // ~N(0,1)
+function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+
+/* =============================================================================
+   SOUND (WebAudio, starts on first click)
+   ============================================================================= */
+let AC = null, soundOn = true;
+function audioOn() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+  if (AC && AC.state === 'suspended') AC.resume();
+}
+function tone(f, dur, type = 'sine', vol = 0.1, f2 = 0, delay = 0) {
+  if (!AC || !soundOn) return;
+  const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+  o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur + 0.05);
+}
+function noise(dur, vol, cutoff = 2000) {
+  if (!AC || !soundOn) return;
+  const b = AC.createBuffer(1, Math.max(1, AC.sampleRate * dur | 0), AC.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = b; f.type = 'lowpass'; f.frequency.value = cutoff;
+  g.gain.setValueAtTime(vol, AC.currentTime); g.gain.exponentialRampToValueAtTime(0.0008, AC.currentTime + dur);
+  s.connect(f); f.connect(g); g.connect(AC.destination); s.start();
+}
+let lastClick = 0;
+const SFX = {
+  click(v) { const now = performance.now(); if (now - lastClick < 25) return; lastClick = now; tone(rand(2200, 2800), 0.04, 'triangle', clamp(v * 0.05, 0.02, 0.22)); },
+  cushion(v) { tone(120, 0.08, 'sine', clamp(v * 0.03, 0.02, 0.15)); },
+  pocket() { tone(220, 0.18, 'sine', 0.2, 80); noise(0.12, 0.12, 500); },
+  cue(p) { noise(0.05, 0.1 + p * 0.2, 3000); tone(500, 0.05, 'triangle', 0.1); },
+  blip() { tone(880, 0.05, 'square', 0.04); },
+  found() { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.14, 'square', 0.06, 0, i * 0.08)); },
+  win() { [523, 659, 784, 659, 784, 1046].forEach((f, i) => tone(f, 0.18, 'square', 0.07, 0, i * 0.12)); },
+  lose() { [392, 349, 311, 262].forEach((f, i) => tone(f, 0.3, 'sawtooth', 0.05, 0, i * 0.2)); },
+  foul() { tone(160, 0.25, 'square', 0.07, 100); },
+};
+
+/* =============================================================================
+   SMALL CANVAS ART: logo, cabinet icons, avatars
+   ============================================================================= */
+function rrect(g, x, y, w, h, r) {
+  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+function drawCard(g, x, y, w, h, label, suit, red) {
+  g.fillStyle = '#f6eedb'; rrect(g, x, y, w, h, 5); g.fill();
+  g.strokeStyle = '#333'; g.lineWidth = 1; g.stroke();
+  g.fillStyle = red ? '#c0102a' : '#111';
+  g.font = `bold ${Math.round(h * 0.22)}px Georgia, serif`; g.textAlign = 'left'; g.textBaseline = 'top';
+  g.fillText(label, x + 3, y + 2);
+  g.font = `${Math.round(h * 0.3)}px Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(suit, x + w / 2, y + h * 0.6);
+}
+
+// The house logo: a one-eyed jack (shown in profile, so only one eye shows)
+function drawLogo() {
+  const g = $('logo').getContext('2d'), W = 112, H = 156;
+  g.fillStyle = '#f6eedb'; rrect(g, 2, 2, W - 4, H - 4, 9); g.fill();
+  g.strokeStyle = '#7a0010'; g.lineWidth = 3; g.stroke();
+  g.strokeStyle = '#c0102a'; g.lineWidth = 1; rrect(g, 14, 22, W - 28, H - 44, 4); g.stroke();
+  g.fillStyle = '#c0102a'; g.font = 'bold 18px Georgia, serif'; g.textAlign = 'left'; g.textBaseline = 'top';
+  g.fillText('J', 6, 4); g.font = '13px Georgia, serif'; g.fillText('♥', 6, 22);
+  g.save(); g.translate(W - 6, H - 4); g.rotate(Math.PI); g.font = 'bold 18px Georgia, serif'; g.fillText('J', 0, 0); g.font = '13px Georgia, serif'; g.fillText('♥', 0, 18); g.restore();
+
+  g.save(); g.beginPath(); g.rect(15, 23, W - 30, H - 46); g.clip();
+  // hat with a feather
+  g.fillStyle = '#1a2a6a'; g.beginPath(); g.moveTo(30, 52); g.lineTo(84, 46); g.lineTo(80, 34); g.lineTo(38, 36); g.closePath(); g.fill();
+  g.fillStyle = '#d4a64a'; g.fillRect(30, 49, 56, 5);
+  g.strokeStyle = '#c0102a'; g.lineWidth = 4; g.beginPath(); g.moveTo(76, 38); g.quadraticCurveTo(98, 18, 96, 46); g.stroke();
+  // hair
+  g.fillStyle = '#c87a1a'; g.beginPath(); g.moveTo(66, 54); g.lineTo(88, 52); g.lineTo(92, 96); g.lineTo(70, 92); g.closePath(); g.fill();
+  // face in profile, looking left
+  g.fillStyle = '#f2c79a'; g.beginPath();
+  g.moveTo(40, 54); g.lineTo(70, 54); g.lineTo(72, 100); g.lineTo(52, 104);
+  g.lineTo(44, 96); g.lineTo(40, 90); g.lineTo(36, 82); g.lineTo(40, 76); g.lineTo(32, 70); g.lineTo(40, 64); g.closePath(); g.fill();
+  g.strokeStyle = '#6a3a1a'; g.lineWidth = 1.5; g.stroke();
+  // the one eye - with a faint red glow
+  g.shadowColor = '#ff2050'; g.shadowBlur = 10;
+  g.fillStyle = '#fff'; g.beginPath(); g.ellipse(48, 64, 6, 3.5, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#c0102a'; g.beginPath(); g.arc(46, 64, 2.6, 0, Math.PI * 2); g.fill();
+  g.shadowBlur = 0;
+  g.strokeStyle = '#3a1a08'; g.lineWidth = 2; g.beginPath(); g.moveTo(41, 58); g.lineTo(55, 58); g.stroke();
+  // moustache + collar
+  g.fillStyle = '#8a4a10'; g.beginPath(); g.moveTo(36, 84); g.quadraticCurveTo(46, 80, 56, 88); g.quadraticCurveTo(46, 86, 36, 84); g.fill();
+  g.fillStyle = '#c0102a'; g.fillRect(40, 104, 52, 30);
+  g.fillStyle = '#d4a64a'; for (let i = 0; i < 5; i++) g.fillRect(44 + i * 10, 108, 4, 4);
+  g.fillStyle = '#fff'; g.beginPath(); g.moveTo(40, 104); g.lineTo(60, 104); g.lineTo(50, 116); g.fill();
+  g.restore();
+}
+
+function drawIcons() {
+  // Pool
+  let g = $('icoPool').getContext('2d');
+  g.fillStyle = '#5a2a10'; rrect(g, 10, 12, 130, 72, 8); g.fill();
+  g.fillStyle = '#1b7a3e'; g.fillRect(20, 22, 110, 52);
+  g.fillStyle = '#000'; for (const [x, y] of [[21, 23], [75, 21], [129, 23], [21, 73], [75, 75], [129, 73]]) { g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); }
+  const cols = ['#d01030', '#f5c400', '#d01030', '#111', '#f5c400', '#d01030'];
+  [[96, 48], [103, 44], [103, 52], [110, 40], [110, 48], [110, 56]].forEach(([x, y], i) => { g.fillStyle = cols[i]; g.beginPath(); g.arc(x, y, 3.5, 0, 7); g.fill(); });
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(45, 48, 3.5, 0, 7); g.fill();
+  g.strokeStyle = '#d8b070'; g.lineWidth = 2; g.beginPath(); g.moveTo(8, 60); g.lineTo(39, 50); g.stroke();
+  // Slots
+  g = $('icoSlots').getContext('2d');
+  g.fillStyle = '#a00018'; rrect(g, 30, 6, 90, 84, 8); g.fill();
+  g.fillStyle = '#d4a64a'; g.fillRect(36, 12, 78, 10);
+  g.fillStyle = '#fff'; for (let i = 0; i < 3; i++) g.fillRect(38 + i * 26, 30, 22, 30);
+  g.font = 'bold 18px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  ['7', '♥', '7'].forEach((s, i) => { g.fillStyle = i === 1 ? '#c0102a' : '#111'; g.fillText(s, 49 + i * 26, 46); });
+  g.strokeStyle = '#ccc'; g.lineWidth = 4; g.beginPath(); g.moveTo(124, 40); g.lineTo(136, 22); g.stroke();
+  g.fillStyle = '#c0102a'; g.beginPath(); g.arc(137, 20, 6, 0, 7); g.fill();
+  // Blackjack
+  g = $('icoBJ').getContext('2d');
+  g.fillStyle = '#0f5a2e'; g.beginPath(); g.ellipse(75, 70, 72, 40, 0, Math.PI, 0); g.fill();
+  drawCard(g, 46, 18, 34, 50, 'A', '♠', false); drawCard(g, 72, 24, 34, 50, 'K', '♥', true);
+  // Five-card
+  g = $('icoFive').getContext('2d');
+  [['J', '♦', 1], ['J', '♣', 0], ['J', '♠', 0], ['J', '♥', 1], ['Q', '♥', 1]].forEach(([l, s, red], i) => {
+    g.save(); g.translate(75, 92); g.rotate((i - 2) * 0.28); drawCard(g, -16, -80, 32, 48, l, s, red); g.restore();
+  });
+}
+
+function nameColor(name) { let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0; return `hsl(${h % 360},55%,38%)`; }
+function drawAvatar(cv, name) {
+  const g = cv.getContext('2d'), s = cv.width;
+  g.fillStyle = nameColor(name); g.fillRect(0, 0, s, s);
+  g.fillStyle = 'rgba(255,255,255,.15)'; g.fillRect(0, 0, s, s / 2);
+  g.strokeStyle = '#d4a64a'; g.lineWidth = 2; g.strokeRect(1, 1, s - 2, s - 2);
+  g.fillStyle = '#fff'; g.font = `bold ${s * 0.55}px Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(name.replace(/[^A-Za-z0-9]/g, '').charAt(0).toUpperCase() || '?', s / 2, s / 2 + 1);
+}
+
+/* =============================================================================
+   LOBBY
+   ============================================================================= */
+let myHandle = store('oehHandle') || '';
+$('handle').value = myHandle;
+$('handle').addEventListener('input', e => { myHandle = e.target.value.trim(); store('oehHandle', myHandle); });
+const meName = () => myHandle || 'You';
+
+function renderLobby() {
+  const regs = COMMUNITY_HANDLES.slice().sort(() => Math.random() - 0.5).slice(0, 7);
+  $('regulars').innerHTML = regs.map(n => {
+    const s = pick(['', '', 'away', 'busy']);
+    return `<div><span class="dot ${s}"></span>${n} <small style="color:#8a6a5a">${s === 'busy' ? 'at a table' : s === 'away' ? 'at the bar' : 'free for a frame'}</small></div>`;
+  }).join('');
+  const rec = store('oehRecent') || [];
+  $('recent').innerHTML = rec.length
+    ? rec.map(r => `<div>${r.win ? '<b style="color:#3cff7a">WON</b>' : '<b style="color:#ff4060">LOST</b>'} vs ${r.opp} <small style="color:#8a6a5a">${r.when}</small></div>`).join('')
+    : '<i style="color:#8a6a5a">No frames played yet. The tables are waiting.</i>';
+}
+let hits = store('oehHits') || Math.floor(rand(4000, 9000));
+store('oehHits', ++hits);
+$('hits').textContent = String(hits).padStart(6, '0');
+setInterval(() => { $('online').textContent = Math.floor(rand(17, 31)); }, 4000);
+
+function show(id) { for (const s of ['lobby', 'mm', 'game']) $(s).hidden = s !== id; window.scrollTo(0, 0); }
+
+/* =============================================================================
+   MATCHMAKING (simulated - it's all local, but it should *feel* live)
+   ============================================================================= */
+let mmToken = 0, spinnerT = 0, mmRunning = false;
+function startMatchmaking() {
+  audioOn();
+  const token = ++mmToken;
+  const later = (ms, fn) => setTimeout(() => { if (token === mmToken) fn(); }, ms);
+  show('mm'); mmRunning = true;
+  const opp = pick(COMMUNITY_HANDLES);
+  const log = $('mmLog'); log.innerHTML = '';
+  const line = (t, c = '#3cff7a') => { log.innerHTML += `<div style="color:${c}">${t}</div>`; while (log.children.length > 11) log.removeChild(log.firstChild); SFX.blip(); };
+  $('mmMatch').style.display = 'none'; $('mmBar').firstElementChild.style.width = '0';
+  let dots = 0;
+  const title = () => { $('mmTitle').textContent = 'Searching the Creek for an opponent' + '.'.repeat(dots % 4); };
+  title();
+  const dotTimer = setInterval(() => { if (token !== mmToken) return clearInterval(dotTimer); dots++; title(); }, 350);
+
+  line('> connecting to CREEKNET lobby server...');
+  later(450, () => line('> 23 members in the parlour. requesting a free table...'));
+  const others = COMMUNITY_HANDLES.filter(n => n !== opp).sort(() => Math.random() - 0.5).slice(0, 5);
+  others.forEach((n, i) => later(900 + i * 420, () => line(`> pinging ${n.padEnd(16, '.')} ${pick(BUSY_EXCUSES)}`, '#9aa89a')));
+  const tFound = 900 + others.length * 420 + 300;
+  later(tFound, () => {
+    line(`> pinging ${opp.padEnd(16, '.')} ACCEPTED`, '#ffe08a');
+    clearInterval(dotTimer);
+    $('mmTitle').textContent = 'Matched with ' + opp + '!';
+    drawAvatar($('mmAvatar'), opp);
+    $('mmMatchTxt').textContent = opp + ' is chalking a cue...';
+    $('mmMatch').style.display = 'flex';
+    SFX.found();
+  });
+  later(tFound + 700, () => { $('mmTitle').textContent = 'Connecting…'; line('> handshake OK. reserving table 3...'); });
+  // connecting progress bar
+  for (let i = 1; i <= 10; i++) later(tFound + 700 + i * 110, () => { $('mmBar').firstElementChild.style.width = i * 10 + '%'; });
+  later(tFound + 2000, () => { mmRunning = false; startMatch(opp); });
+}
+$('mmCancel').onclick = () => { mmToken++; mmRunning = false; show('lobby'); renderLobby(); };
+
+// spinner: a ring of suits orbiting an unblinking eye
+function drawSpinner() {
+  const g = $('spinner').getContext('2d'), c = 85;
+  g.clearRect(0, 0, 170, 170);
+  g.strokeStyle = '#5a1018'; g.lineWidth = 6; g.beginPath(); g.arc(c, c, 66, 0, 7); g.stroke();
+  g.strokeStyle = '#ffcf6b'; g.beginPath(); g.arc(c, c, 66, spinnerT * 4, spinnerT * 4 + 1.4); g.stroke();
+  g.font = 'bold 22px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  ['♠', '♥', '♣', '♦'].forEach((s, i) => {
+    const a = -spinnerT * 2 + i * Math.PI / 2;
+    g.fillStyle = i % 2 ? '#ff4060' : '#e9d9c0';
+    g.fillText(s, c + Math.cos(a) * 44, c + Math.sin(a) * 44);
+  });
+  const look = Math.sin(spinnerT * 1.7) * 6;
+  g.shadowColor = '#ff2050'; g.shadowBlur = 14;
+  g.fillStyle = '#f6eedb'; g.beginPath(); g.ellipse(c, c, 22, 12, 0, 0, 7); g.fill();
+  g.shadowBlur = 0;
+  g.fillStyle = '#c0102a'; g.beginPath(); g.arc(c + look, c, 8, 0, 7); g.fill();
+  g.fillStyle = '#000'; g.beginPath(); g.arc(c + look, c, 3.5, 0, 7); g.fill();
+}
+
+/* =============================================================================
+   POOL - table geometry & physics
+   ============================================================================= */
+const cv = $('table'), ctx = cv.getContext('2d');
+const TW = 800, TH = 460;
+const X0 = 60, Y0 = 60, X1 = 740, Y1 = 400;   // cushion faces
+const MIDX = (X0 + X1) / 2, MIDY = (Y0 + Y1) / 2;
+const R = 10;                                  // ball radius
+const CG = 32, MG = 17;                        // gap in the cushions at corner / middle pockets
+// x,y = capture centre, r = capture radius, ax,ay = the point to aim an object ball at
+const POCKETS = [
+  { x: 52, y: 52, r: 26, ax: 64, ay: 64 }, { x: MIDX, y: 47, r: 16, ax: MIDX, ay: 58 }, { x: 748, y: 52, r: 26, ax: 736, ay: 64 },
+  { x: 52, y: 408, r: 26, ax: 64, ay: 396 }, { x: MIDX, y: 413, r: 16, ax: MIDX, ay: 402 }, { x: 748, y: 408, r: 26, ax: 736, ay: 396 },
+];
+// cushion ends ("jaws") act as round posts so balls rattle in the pocket mouths
+const JAWS = [
+  [X0 + CG, Y0], [X0, Y0 + CG], [X1 - CG, Y0], [X1, Y0 + CG], [X0 + CG, Y1], [X0, Y1 - CG], [X1 - CG, Y1], [X1, Y1 - CG],
+  [MIDX - MG, Y0], [MIDX + MG, Y0], [MIDX - MG, Y1], [MIDX + MG, Y1],
+].map(([x, y]) => ({ x, y }));
+const BAULK_X = 230, D_R = 55, CUE_SPOT = { x: 200, y: MIDY }, BLACK_SPOT = { x: 545, y: MIDY };
+const MAX_SHOT = 26;          // px per frame at full power
+const FRICTION = 0.988, ROLL_DRAG = 0.014, CUSHION_E = 0.78, BALL_E = 0.95;
+const COLORS = { cue: '#f8f8f0', red: '#d01030', yellow: '#f5c400', black: '#121212' };
+
+let balls = [], cue = null, sinking = [];
+
+function rack() {
+  balls = []; sinking = [];
+  const pattern = ['R', 'YR', 'RBY', 'YRYR', 'RYRYY'];   // 7 reds, 7 yellows, black in the middle
+  const ax = 510, dx = 2 * R * 0.87 + 0.4;
+  pattern.forEach((row, i) => [...row].forEach((c, j) => {
+    balls.push(mkBall(ax + i * dx, MIDY + (j - i / 2) * (2 * R + 0.4), c === 'R' ? 'red' : c === 'Y' ? 'yellow' : 'black'));
+  }));
+  cue = mkBall(CUE_SPOT.x, CUE_SPOT.y, 'cue');
+  balls.push(cue);
+}
+function mkBall(x, y, kind) { return { x, y, vx: 0, vy: 0, kind, on: true }; }
+const onTable = kind => balls.filter(b => b.on && b.kind === kind);
+const moving = () => balls.some(b => b.on && (b.vx || b.vy));
+
+function placeBall(b, spot) {        // put a ball on its spot, nudging until it's clear
+  for (let k = 0; k < 60; k++) {
+    const x = spot.x - (b.kind === 'cue' ? k * 3 % 30 : 0), y = spot.y + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 6;
+    if (balls.every(o => o === b || !o.on || Math.hypot(o.x - x, o.y - y) > 2 * R + 1)) { b.x = x; b.y = y; break; }
+  }
+  b.vx = b.vy = 0; b.on = true;
+}
+
+function physicsStep() {
+  const live = balls.filter(b => b.on);
+  // enough substeps that nothing moves more than ~1.5px per substep
+  const vmax = Math.max(...live.map(b => Math.hypot(b.vx, b.vy)));
+  const n = clamp(Math.ceil(vmax / 1.5), 1, 40);
+  for (let s = 0; s < n; s++) {
+    for (const b of live) { if (!b.on) continue; b.x += b.vx / n; b.y += b.vy / n; }
+    // ball-ball: equal-mass elastic collision along the line of centres
+    for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
+      const a = live[i], b = live[j];
+      if (!a.on || !b.on) continue;
+      const dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy;
+      if (d2 >= 4 * R * R || d2 === 0) continue;
+      // rewind both balls to the exact moment of contact so cut angles are accurate
+      const wx = (b.vx - a.vx) / n, wy = (b.vy - a.vy) / n, ww = wx * wx + wy * wy, dw = dx * wx + dy * wy;
+      let t = 0;
+      if (ww > 1e-9) t = clamp((dw + Math.sqrt(Math.max(0, dw * dw - ww * (d2 - 4 * R * R)))) / ww, 0, 1);
+      a.x -= a.vx / n * t; a.y -= a.vy / n * t; b.x -= b.vx / n * t; b.y -= b.vy / n * t;
+      const ex = b.x - a.x, ey = b.y - a.y, d = Math.hypot(ex, ey) || 1;
+      const nx = ex / d, ny = ey / d;
+      if (d < 2 * R) { const push = (2 * R - d) / 2; a.x -= nx * push; a.y -= ny * push; b.x += nx * push; b.y += ny * push; }
+      const rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+      if (rel > 0) {
+        const jimp = rel * (1 + BALL_E) / 2;
+        a.vx -= jimp * nx; a.vy -= jimp * ny; b.vx += jimp * nx; b.vy += jimp * ny;
+      }
+      a.x += a.vx / n * t; a.y += a.vy / n * t; b.x += b.vx / n * t; b.y += b.vy / n * t;
+      if (rel <= 0) continue;
+      if (shot && !shot.firstHit && (a === cue || b === cue)) shot.firstHit = a === cue ? b : a;
+      SFX.click(rel);
+    }
+    for (const b of live) {
+      if (!b.on) continue;
+      // straight cushions (with gaps where the pockets are)
+      const inCornerY = b.y < Y0 + CG || b.y > Y1 - CG;
+      const inPocketX = b.x < X0 + CG || b.x > X1 - CG || Math.abs(b.x - MIDX) < MG;
+      if (!inCornerY) {
+        if (b.x < X0 + R && b.vx < 0) { b.x = X0 + R; SFX.cushion(-b.vx); b.vx = -b.vx * CUSHION_E; b.vy *= 0.97; }
+        if (b.x > X1 - R && b.vx > 0) { b.x = X1 - R; SFX.cushion(b.vx); b.vx = -b.vx * CUSHION_E; b.vy *= 0.97; }
+      }
+      if (!inPocketX) {
+        if (b.y < Y0 + R && b.vy < 0) { b.y = Y0 + R; SFX.cushion(-b.vy); b.vy = -b.vy * CUSHION_E; b.vx *= 0.97; }
+        if (b.y > Y1 - R && b.vy > 0) { b.y = Y1 - R; SFX.cushion(b.vy); b.vy = -b.vy * CUSHION_E; b.vx *= 0.97; }
+      }
+      // pocket jaws
+      for (const p of JAWS) {
+        const dx = b.x - p.x, dy = b.y - p.y, d = Math.hypot(dx, dy);
+        if (d >= R || d === 0) continue;
+        const nx = dx / d, ny = dy / d, vn = b.vx * nx + b.vy * ny;
+        b.x = p.x + nx * R; b.y = p.y + ny * R;
+        if (vn < 0) { b.vx -= (1 + CUSHION_E) * vn * nx; b.vy -= (1 + CUSHION_E) * vn * ny; SFX.cushion(-vn); }
+      }
+      // pockets (plus a safety net if anything escapes the rails)
+      const out = b.x < X0 - 26 || b.x > X1 + 26 || b.y < Y0 - 26 || b.y > Y1 + 26;
+      for (const p of POCKETS) {
+        if (out || Math.hypot(b.x - p.x, b.y - p.y) < p.r) {
+          const pp = out ? POCKETS.reduce((m, q) => Math.hypot(b.x - q.x, b.y - q.y) < Math.hypot(b.x - m.x, b.y - m.y) ? q : m) : p;
+          pot(b, pp); break;
+        }
+      }
+    }
+  }
+  // rolling friction
+  for (const b of live) {
+    if (!b.on) continue;
+    const sp = Math.hypot(b.vx, b.vy);
+    if (sp < 0.04) { b.vx = b.vy = 0; continue; }
+    const ns = Math.max(0, sp * FRICTION - ROLL_DRAG);
+    b.vx *= ns / sp; b.vy *= ns / sp;
+  }
+}
+
+function pot(b, p) {
+  b.on = false; b.vx = b.vy = 0;
+  sinking.push({ x: b.x, y: b.y, tx: p.x, ty: p.y, kind: b.kind, t: 0 });
+  SFX.pocket();
+  if (shot) { if (b === cue) shot.cuePotted = true; else shot.potted.push(b); }
+}
+
+/* =============================================================================
+   MATCH STATE & RULES
+   ============================================================================= */
+// players[0] = you, players[1] = the community opponent (AI)
+let players, turn, groups, shot, phase, message, oppName;
+let aim = { angle: 0, power: 0.55, dragging: false, mode: null, sx: 0, sy: 0 };
+let ai = null;          // the AI's current plan + timers
+let matchOver = false;
+
+function startMatch(opp) {
+  oppName = opp;
+  players = [meName(), opp];
+  groups = [null, null];
+  rack();
+  turn = Math.random() < 0.5 ? 0 : 1;
+  matchOver = false; shot = null;
+  $('result').style.display = 'none';
+  show('game');
+  drawAvatar($('plate0').querySelector('canvas'), players[0]);
+  drawAvatar($('plate1').querySelector('canvas'), players[1]);
+  say(turn === 0 ? `You won the toss. Break when ready.` : `${opp} won the toss and will break.`);
+  beginTurn();
+}
+
+const other = p => 1 - p;
+const target = p => groups[p] ? (onTable(groups[p]).length ? groups[p] : 'black') : 'open';
+function say(t) { message = t; $('msg').textContent = t; }
+
+function beginTurn() {
+  shot = null;
+  if (turn === 0) { phase = 'aim'; aim.power = Math.max(aim.power, 0.3); }
+  else { phase = 'ai'; planAI(); }
+  updateHUD();
+}
+
+function shoot(angle, power) {
+  audioOn();
+  power = clamp(power, 0.02, 1);
+  cue.vx = Math.cos(angle) * power * MAX_SHOT; cue.vy = Math.sin(angle) * power * MAX_SHOT;
+  shot = { potted: [], firstHit: null, cuePotted: false, by: turn };
+  phase = 'moving'; aim.dragging = false;
+  SFX.cue(power);
+  updateHUD();
+}
+
+function resolveShot() {
+  const me = turn, them = other(me), who = players[me];
+  const pots = shot.potted, foul = shot.cuePotted || !shot.firstHit;
+  const pottedBlack = pots.some(b => b.kind === 'black');
+
+  if (pottedBlack) {
+    if (!groups[me]) {                       // black on an open table: re-spot it, turn passes
+      placeBall(balls.find(b => b.kind === 'black'), BLACK_SPOT);
+      say(`The black went down early - it's been re-spotted.`);
+    } else {
+      const cleared = onTable(groups[me]).length === 0;
+      if (cleared && !foul) return endMatch(me, me === 0 ? 'You cleared your colour and sank the black.' : `${who} cleared up and sank the black.`);
+      return endMatch(them, foul ? `${who} fouled on the black.` : `${who} potted the black too early.`);
+    }
+  }
+
+  // first legal colour potted on an open table decides the groups
+  if (!groups[me] && !foul) {
+    const first = pots.find(b => b.kind === 'red' || b.kind === 'yellow');
+    if (first) { groups[me] = first.kind; groups[them] = first.kind === 'red' ? 'yellow' : 'red'; }
+  }
+
+  let keep = false;
+  if (foul) {
+    placeBall(cue, CUE_SPOT);
+    SFX.foul();
+    say(`FOUL - ${shot.cuePotted ? (me === 0 ? 'you potted the cue ball' : `${who} potted the cue ball`) : (me === 0 ? 'you missed everything' : `${who} missed everything`)}. Cue ball reset.`);
+  } else if (groups[me] && pots.some(b => b.kind === groups[me])) {
+    keep = true;
+    const n = pots.filter(b => b.kind === groups[me]).length;
+    say(me === 0 ? `Nice! ${n > 1 ? n + ' balls' : 'Potted'} - you're on ${groups[0]}s. Shoot again.` : `${who} pots a ${groups[me]}${n > 1 ? ' (x' + n + ')' : ''} and goes again.`);
+  } else if (!pottedBlack) {
+    say(pots.length ? `${me === 0 ? 'You' : who} only potted the opponent's ball. Turn passes.` : (me === 0 ? `No pot. ${players[1]} to the table.` : `${who} misses. Your shot.`));
+  }
+  if (!keep) turn = them;
+  beginTurn();
+}
+
+function endMatch(winner, why) {
+  matchOver = true; phase = 'over';
+  const youWin = winner === 0;
+  $('resTitle').textContent = youWin ? 'YOU WIN' : `${players[1]} WINS`;
+  $('resWhy').textContent = why + (youWin ? ' The house tips its hat.' : ' Better luck next frame.');
+  $('result').style.display = 'flex';
+  youWin ? SFX.win() : SFX.lose();
+  const rec = store('oehRecent') || [];
+  rec.unshift({ opp: players[1], win: youWin, when: new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) });
+  store('oehRecent', rec.slice(0, 6));
+  say(why);
+  updateHUD();
+}
+
+function updateHUD() {
+  for (const p of [0, 1]) {
+    const el = $('plate' + p);
+    el.classList.toggle('turn', !matchOver && turn === p);
+    el.querySelector('.nm').textContent = players[p] + (p === 0 ? '' : ' ★');
+    const g = groups[p];
+    el.querySelector('.grp').textContent = g ? (target(p) === 'black' ? `${g.toUpperCase()}S cleared - on the BLACK` : `Playing ${g.toUpperCase()}S`) : 'Open table';
+    let html = '';
+    if (g) {
+      const left = onTable(g).length;
+      for (let i = 0; i < 7; i++) html += `<span class="${i < left ? '' : 'gone'}" style="background:${COLORS[g]}"></span>`;
+      html += `<span class="${target(p) === 'black' ? '' : 'gone'}" style="background:#111;border-color:#888"></span>`;
+    } else html = '<small style="color:#8a6a5a">first colour potted is yours</small>';
+    el.querySelector('.balls').innerHTML = html;
+  }
+  const t = $('turnTxt');
+  if (matchOver) t.textContent = 'FRAME OVER';
+  else if (phase === 'moving') t.textContent = turn === 0 ? 'YOUR SHOT…' : `${players[1]}'s shot…`;
+  else t.textContent = turn === 0 ? 'YOUR SHOT' : `${players[1]} is lining up a shot…`;
+}
+
+/* =============================================================================
+   THE COMMUNITY OPPONENT - an easy AI that aims sensibly then fluffs it
+   ============================================================================= */
+function planAI() {
+  const want = target(1);
+  let legal = want === 'open' ? balls.filter(b => b.on && (b.kind === 'red' || b.kind === 'yellow')) : onTable(want);
+  if (!legal.length) legal = balls.filter(b => b.on && b !== cue);
+
+  // pick one of its balls, then the nearest pocket that offers a makeable cut
+  const options = [];
+  for (const b of legal) {
+    const ps = POCKETS.slice().sort((p, q) => Math.hypot(b.x - p.ax, b.y - p.ay) - Math.hypot(b.x - q.ax, b.y - q.ay));
+    for (const p of ps) {
+      const tx = p.ax - b.x, ty = p.ay - b.y, td = Math.hypot(tx, ty);
+      const gx = b.x - tx / td * 2 * R, gy = b.y - ty / td * 2 * R;        // ghost-ball position
+      const cx = gx - cue.x, cy = gy - cue.y, cd = Math.hypot(cx, cy);
+      const cut = Math.acos(clamp((cx * tx + cy * ty) / (cd * td), -1, 1));
+      if (cut < 1.2) { options.push({ angle: Math.atan2(cy, cx), dist: cd + td }); break; }
+    }
+  }
+  let plan;
+  if (options.length) plan = pick(options);
+  else { const b = pick(legal); plan = { angle: Math.atan2(b.y - cue.y, b.x - cue.x), dist: Math.hypot(b.x - cue.x, b.y - cue.y) + 200 }; }
+
+  // the "easy" part: big random errors on angle and power, plus the odd howler
+  const howler = Math.random() < 0.15;
+  const angle = plan.angle + gauss() * 0.09 + (howler ? (Math.random() < 0.5 ? -1 : 1) * rand(0.15, 0.35) : 0);
+  const power = clamp((plan.dist / 650 + 0.28) * (1 + gauss() * 0.25), 0.25, 1);
+  ai = { from: aim.angle, angle, power, t: 0, think: rand(1.2, 2.2) };
+}
+
+function updateAI(dt) {
+  if (!ai) return;
+  ai.t += dt;
+  const aimT = ai.t - ai.think;
+  if (aimT > 0) {
+    const k = clamp(aimT / 0.8, 0, 1), e = k * k * (3 - 2 * k);
+    let d = ai.angle - ai.from; d = Math.atan2(Math.sin(d), Math.cos(d));
+    aim.angle = ai.from + d * e;
+    aim.power = ai.power * clamp((aimT - 0.8) / 0.45, 0, 1);
+  } else {
+    aim.angle = ai.from + Math.sin(ai.t * 2) * 0.08;   // idly waving the cue about
+    aim.power = 0;
+  }
+  if (aimT > 1.4) { const a = ai; ai = null; shoot(a.angle, a.power); }
+}
+
+/* =============================================================================
+   HUMAN INPUT
+   ============================================================================= */
+function mousePos(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * TW / r.width, y: (e.clientY - r.top) * TH / r.height }; }
+cv.addEventListener('mousemove', e => {
+  if (phase !== 'aim') return;
+  const m = mousePos(e);
+  if (!aim.dragging) { aim.angle = Math.atan2(m.y - cue.y, m.x - cue.x); return; }
+  if (aim.mode === 'sling') {                  // pull back from the cue ball like a slingshot
+    const dx = cue.x - m.x, dy = cue.y - m.y;
+    if (Math.hypot(dx, dy) > 4) aim.angle = Math.atan2(dy, dx);
+    aim.power = clamp(Math.hypot(dx, dy) / 170, 0, 1);
+  } else {                                     // point first, then pull back along the aim line
+    const back = -((m.x - aim.sx) * Math.cos(aim.angle) + (m.y - aim.sy) * Math.sin(aim.angle));
+    aim.power = clamp(back / 160, 0, 1);
+  }
+});
+cv.addEventListener('mousedown', e => {
+  audioOn();
+  if (phase !== 'aim' || e.button !== 0) return;
+  const m = mousePos(e);
+  aim.dragging = true; aim.sx = m.x; aim.sy = m.y; aim.power = 0;
+  aim.mode = Math.hypot(m.x - cue.x, m.y - cue.y) < 28 ? 'sling' : 'point';
+  e.preventDefault();
+});
+addEventListener('mouseup', () => {
+  if (phase !== 'aim' || !aim.dragging) return;
+  aim.dragging = false;
+  if (aim.power > 0.03) shoot(aim.angle, aim.power); else aim.power = 0.55;
+});
+cv.addEventListener('contextmenu', e => { e.preventDefault(); aim.dragging = false; });
+addEventListener('keydown', e => {
+  if ($('game').hidden) return;
+  if (e.key === 'Escape') { aim.dragging = false; return; }
+  if (phase !== 'aim') return;
+  const step = e.shiftKey ? 0.004 : 0.03;
+  if (e.key === 'ArrowLeft') aim.angle -= step;
+  else if (e.key === 'ArrowRight') aim.angle += step;
+  else if (e.key === 'ArrowUp') aim.power = clamp(aim.power + 0.05, 0.05, 1);
+  else if (e.key === 'ArrowDown') aim.power = clamp(aim.power - 0.05, 0.05, 1);
+  else if (e.key === ' ' || e.key === 'Enter') shoot(aim.angle, aim.power);
+  else return;
+  e.preventDefault();
+});
+
+/* =============================================================================
+   TABLE RENDERING
+   ============================================================================= */
+const BAIZE = (() => {          // pre-rendered cloth with a little noise
+  const c = document.createElement('canvas'); c.width = X1 - X0; c.height = Y1 - Y0;
+  const g = c.getContext('2d');
+  const grd = g.createRadialGradient(c.width / 2, c.height / 2, 40, c.width / 2, c.height / 2, 420);
+  grd.addColorStop(0, '#22924a'); grd.addColorStop(1, '#14612f');
+  g.fillStyle = grd; g.fillRect(0, 0, c.width, c.height);
+  for (let i = 0; i < 2600; i++) { g.fillStyle = Math.random() < 0.5 ? 'rgba(0,0,0,.06)' : 'rgba(255,255,255,.04)'; g.fillRect(Math.random() * c.width, Math.random() * c.height, 2, 2); }
+  return c;
+})();
+
+function drawTable() {
+  ctx.fillStyle = '#0c0204'; ctx.fillRect(0, 0, TW, TH);
+  // wooden rail
+  const wood = ctx.createLinearGradient(0, 18, 0, TH - 18);
+  wood.addColorStop(0, '#7a3a18'); wood.addColorStop(0.5, '#4a200c'); wood.addColorStop(1, '#2e1206');
+  ctx.fillStyle = wood; rrect(ctx, 16, 16, TW - 32, TH - 32, 20); ctx.fill();
+  ctx.strokeStyle = '#a0603a'; ctx.lineWidth = 2; rrect(ctx, 18, 18, TW - 36, TH - 36, 18); ctx.stroke();
+  // diamonds
+  ctx.fillStyle = '#e9d9a0';
+  for (let i = 1; i < 8; i++) { if (i === 4) continue; const x = X0 + (X1 - X0) * i / 8; dia(x, 29); if (i < 3 || i > 5) dia(x, TH - 29); }
+  for (let i = 1; i < 4; i++) { const y = Y0 + (Y1 - Y0) * i / 4; dia(29, y); dia(TW - 29, y); }
+  // cushions + cloth
+  ctx.fillStyle = '#0e5428'; ctx.fillRect(40, 40, TW - 80, TH - 80);
+  ctx.drawImage(BAIZE, X0, Y0);
+  ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 3; ctx.strokeRect(X0, Y0, X1 - X0, Y1 - Y0);
+  // baulk line and the D
+  ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(BAULK_X, Y0); ctx.lineTo(BAULK_X, Y1); ctx.stroke();
+  ctx.beginPath(); ctx.arc(BAULK_X, MIDY, D_R, Math.PI / 2, Math.PI * 1.5); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(BLACK_SPOT.x, BLACK_SPOT.y, 2, 0, 7); ctx.fill();
+  // pockets
+  for (const p of POCKETS) {
+    const r = p.r > 20 ? 19 : 16;
+    ctx.fillStyle = '#2a1206'; ctx.beginPath(); ctx.arc(p.x, p.y, r + 4, 0, 7); ctx.fill();
+    ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fill();
+  }
+  // rail lettering
+  ctx.fillStyle = '#d4a64a'; ctx.font = 'bold 11px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('♥  ONE EYED HACKS  ♥  MEMBERS ONLY  ♥', MIDX, TH - 29 + 0);
+}
+function dia(x, y) { ctx.beginPath(); ctx.moveTo(x, y - 4); ctx.lineTo(x + 3, y); ctx.lineTo(x, y + 4); ctx.lineTo(x - 3, y); ctx.fill(); }
+
+function drawBall(x, y, kind, scale = 1) {
+  const r = R * scale;
+  ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.arc(x + 2, y + 3, r, 0, 7); ctx.fill();
+  const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
+  g.addColorStop(0, kind === 'black' ? '#666' : '#fff');
+  g.addColorStop(0.3, COLORS[kind]); g.addColorStop(1, kind === 'cue' ? '#b8b8a8' : shade(COLORS[kind]));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+}
+function shade(hex) { const n = parseInt(hex.slice(1), 16); return `rgb(${(n >> 16) * 0.45 | 0},${(n >> 8 & 255) * 0.45 | 0},${(n & 255) * 0.45 | 0})`; }
+
+// Where would the cue ball first hit, travelling along `angle`?
+function castAim(angle) {
+  const dx = Math.cos(angle), dy = Math.sin(angle);
+  let best = Infinity, hit = null;
+  for (const b of balls) {
+    if (!b.on || b === cue) continue;
+    const fx = cue.x - b.x, fy = cue.y - b.y;
+    const B = fx * dx + fy * dy, C = fx * fx + fy * fy - 4 * R * R, disc = B * B - C;
+    if (disc < 0) continue;
+    const t = -B - Math.sqrt(disc);
+    if (t > 0 && t < best) { best = t; hit = b; }
+  }
+  const tw = Math.min(dx > 0 ? (X1 - R - cue.x) / dx : dx < 0 ? (X0 + R - cue.x) / dx : Infinity,
+                      dy > 0 ? (Y1 - R - cue.y) / dy : dy < 0 ? (Y0 + R - cue.y) / dy : Infinity);
+  if (tw < best) return { t: tw, hit: null };
+  return { t: best, hit };
+}
+
+function drawAim() {
+  if (!(phase === 'aim' || (phase === 'ai' && ai && ai.t > ai.think * 0.5))) return;
+  const a = aim.angle, dx = Math.cos(a), dy = Math.sin(a);
+  if (phase === 'aim') {
+    const { t, hit } = castAim(a);
+    const gx = cue.x + dx * t, gy = cue.y + dy * t;
+    ctx.save(); ctx.setLineDash([6, 6]); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(cue.x + dx * R, cue.y + dy * R); ctx.lineTo(gx, gy); ctx.stroke(); ctx.restore();
+    ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(gx, gy, R, 0, 7); ctx.stroke();
+    if (hit) {   // show where the object ball will head
+      const nx = hit.x - gx, ny = hit.y - gy, nd = Math.hypot(nx, ny);
+      ctx.strokeStyle = 'rgba(255,220,120,.8)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(hit.x, hit.y); ctx.lineTo(hit.x + nx / nd * 60, hit.y + ny / nd * 60); ctx.stroke();
+    }
+  }
+  // the cue stick, pulled back by the current power
+  const back = R + 6 + aim.power * 70;
+  const sx = cue.x - dx * back, sy = cue.y - dy * back, ex = cue.x - dx * (back + 300), ey = cue.y - dy * (back + 300);
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(sx + 3, sy + 4); ctx.lineTo(ex + 3, ey + 4); ctx.stroke();
+  const g = ctx.createLinearGradient(sx, sy, ex, ey);
+  g.addColorStop(0, '#e8f0ff'); g.addColorStop(0.02, '#3a6ab0'); g.addColorStop(0.04, '#f2dcae');
+  g.addColorStop(0.6, '#c8955a'); g.addColorStop(0.62, '#1a0a04'); g.addColorStop(1, '#3a1206');
+  ctx.strokeStyle = g; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+  ctx.lineCap = 'butt';
+}
+
+function drawPowerMeter() {
+  const x = TW - 30, y = 96, h = 268;
+  ctx.fillStyle = '#000'; ctx.fillRect(x - 6, y - 4, 12, h + 8);
+  const p = (phase === 'aim' || phase === 'ai') ? aim.power : 0;
+  const g = ctx.createLinearGradient(0, y + h, 0, y);
+  g.addColorStop(0, '#3cff7a'); g.addColorStop(0.6, '#ffd24a'); g.addColorStop(1, '#ff3050');
+  ctx.fillStyle = g; ctx.fillRect(x - 4, y + h - h * p, 8, h * p);
+  ctx.fillStyle = '#d4a64a'; ctx.font = 'bold 9px Tahoma, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('PWR', x, y - 12 + 0);
+}
+
+function draw(dt) {
+  drawTable();
+  for (const s of sinking) {               // balls dropping into pockets
+    s.t += dt;
+    const k = Math.min(s.t / 0.18, 1);
+    drawBall(s.x + (s.tx - s.x) * k, s.y + (s.ty - s.y) * k, s.kind, 1 - k * 0.6);
+  }
+  sinking = sinking.filter(s => s.t < 0.18);
+  for (const b of balls) if (b.on) drawBall(b.x, b.y, b.kind);
+  drawAim();
+  drawPowerMeter();
+}
+
+/* =============================================================================
+   MAIN LOOP (fixed 60Hz physics)
+   ============================================================================= */
+let last = performance.now(), acc = 0;
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  spinnerT += dt;
+  if (mmRunning) drawSpinner();
+  if (!$('game').hidden && players) {
+    acc += dt;
+    while (acc >= 1 / 60) {
+      acc -= 1 / 60;
+      if (phase === 'moving') {
+        physicsStep();
+        if (!moving() && shot) { resolveShot(); }
+      } else if (phase === 'ai') updateAI(1 / 60);
+    }
+    draw(dt);
+  }
+  requestAnimationFrame(loop);
+}
+
+/* =============================================================================
+   WIRING
+   ============================================================================= */
+$('playBtn').onclick = startMatchmaking;
+$('cabPool').onclick = startMatchmaking;
+$('newBtn').onclick = $('resNew').onclick = () => { ai = null; startMatchmaking(); };
+$('lobbyBtn').onclick = $('resLobby').onclick = () => { ai = null; phase = 'idle'; show('lobby'); renderLobby(); };
+$('sndBtn').onclick = () => { soundOn = !soundOn; $('sndBtn').textContent = 'Sound: ' + (soundOn ? 'On' : 'Off'); };
+
+drawLogo(); drawIcons(); renderLobby();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

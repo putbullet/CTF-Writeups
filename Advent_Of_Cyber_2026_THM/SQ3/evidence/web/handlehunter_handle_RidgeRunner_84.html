@@ -1,0 +1,116 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handle Hunter - The CypherCreek Cyberspace</title>
+<style>
+  body { margin:0; background:#3a6ea5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M20 4l3 9 9 0-7 6 3 9-8-6-8 6 3-9-7-6 9 0z' fill='%23ffffff' fill-opacity='.06'/%3E%3C/svg%3E"); font:12px Tahoma, Verdana, Geneva, sans-serif; color:#000; }
+  a { color:#0000cc; } a:visited { color:#551a8b; } a:hover { color:#cc0000; }
+  #page { max-width:960px; margin:0 auto; background:#fff; border:2px outset #c0c0c0; }
+  #top { background:linear-gradient(#0a246a,#3a6ea5); color:#fff; padding:10px 14px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  #top .logo { font:bold 26px "Trebuchet MS", Arial, sans-serif; letter-spacing:1px; text-shadow:2px 2px 0 #000; }
+  #top .logo span { color:#ffcc00; }
+  #top .sub { font-size:11px; color:#cfe0ff; }
+  #top form { margin-left:auto; }
+  .btn { font:11px Tahoma, sans-serif; background:#d4d0c8; border:2px outset #fff; padding:2px 8px; cursor:pointer; }
+  .btn:active { border-style:inset; }
+  input[type=text] { font:12px Tahoma, sans-serif; border:2px inset #d4d0c8; padding:2px; }
+  #nav { background:#d4d0c8; border-top:1px solid #fff; border-bottom:1px solid #808080; padding:3px 8px; font-size:11px; }
+  #nav a { color:#000; text-decoration:none; padding:2px 6px; } #nav a:hover { background:#0a246a; color:#fff; }
+  marquee, .ticker { background:#000; color:#00ff00; font:12px "Courier New", monospace; padding:3px 0; display:block; }
+  #cols { display:flex; gap:10px; padding:10px; flex-wrap:wrap; }
+  #left { width:180px; flex:none; } #main { flex:1; min-width:260px; } #right { width:200px; flex:none; }
+  @media (max-width:760px){ #left,#right{ width:100%; } }
+  .box { border:1px solid #7f9db9; margin-bottom:10px; background:#fff; }
+  .box h3 { margin:0; background:linear-gradient(#ffffff,#c6d3f7); border-bottom:1px solid #7f9db9; font-size:11px; padding:4px 6px; color:#0a246a; text-transform:uppercase; }
+  .box .in { padding:6px 8px; }
+  .box ul { margin:0; padding-left:16px; } .box li { margin:3px 0; }
+  .site-tile { display:flex; gap:10px; align-items:flex-start; padding:8px; border:1px dashed #9db; margin-bottom:8px; background:#fbfdff; }
+  .site-tile .ico { width:56px; height:56px; flex:none; border:2px outset #ccc; display:flex; align-items:center; justify-content:center; font-size:30px; }
+  .site-tile h4 { margin:0 0 3px; font-size:14px; }
+  .new { background:#ff0000; color:#fff; font:bold 9px Verdana; padding:0 3px; animation:blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { visibility:hidden; } }
+  .construction { background:repeating-linear-gradient(45deg,#ffcc00 0 14px,#000 14px 28px); padding:4px; }
+  .construction div { background:#ffcc00; font:bold 12px "Comic Sans MS", cursive; text-align:center; padding:4px; }
+  .counter { font:bold 16px "Courier New", monospace; background:#000; color:#ff3333; padding:2px 6px; letter-spacing:3px; display:inline-block; border:2px inset #888; }
+  #foot { background:#d4d0c8; border-top:2px groove #fff; text-align:center; font-size:10px; padding:8px; color:#333; }
+  .webring { display:inline-block; border:2px ridge #c0c0c0; padding:4px 10px; margin:6px 0; background:#fffbe6; }
+  hr { border:0; border-top:2px groove #ddd; }
+  table.data { border-collapse:collapse; width:100%; } table.data td, table.data th { border:1px solid #9ab; padding:4px 6px; text-align:left; }
+  table.data th { background:#dfe8f6; }
+  .wrap-x { overflow-x:auto; }
+</style>
+
+</head>
+<body>
+<div id="page">
+  <div id="top">
+    <div>
+      <div class="logo">The <span>CypherCreek</span> Cyberspace</div>
+      <div class="sub">Your gateway to the Information Superhighway &mdash; Cypher Creek, Pop. 1,337</div>
+    </div>
+    <form action="/library" method="get">
+      <input type="text" name="q" size="16" placeholder="Search the library...">
+      <input class="btn" type="submit" value="Go!">
+    </form>
+  </div>
+  <div id="nav">
+    <a href="/">&#127968; Home</a> |
+    <a href="/towncryer/">Town Cryer</a> |
+    <a href="/peakbook/">PeakBook</a> |
+    <a href="/trekkie/">Trekkie</a> |
+    <a href="/gazette">Gazette</a> |
+    <a href="/weather">Weather</a> |
+    <a href="/library">Library</a> |
+    <a href="/handlehunter">Handle Hunter</a> |
+    <a href="/guestbook">Guestbook</a>
+  </div>
+  
+<div style="padding:14px">
+  <h2 style="font:bold 22px 'Comic Sans MS',cursive;color:#2a7a1f;margin:0">&#128269; Handle Hunter&trade;</h2>
+  <p>Lost touch with a buddy? Type in their screen name and Handle Hunter will search the CypherCreek Cyberspace for public profiles!</p>
+  <form method="get" style="background:#eafbe7;border:2px outset #cde;padding:10px;display:inline-block">
+    Screen name: <input type="text" name="handle" value="RidgeRunner_84" size="24"> <input class="btn" type="submit" value="Hunt!">
+  </form>
+  
+  <h3>Results for &quot;RidgeRunner_84&quot;</h3>
+  <div class="wrap-x"><table class="data" style="max-width:560px">
+    <tr><th>Site</th><th>Status</th></tr>
+    
+    <tr><td>The Town Cryer</td><td>
+      <b style="color:#090">&#10004; FOUND!</b> &rarr; <a href="/towncryer/member/RidgeRunner_84">view profile</a>
+      
+    </td></tr>
+    
+    <tr><td>Trekkie</td><td>
+      <b style="color:#090">&#10004; FOUND!</b> &rarr; <a href="/trekkie/athlete/RidgeRunner_84">view profile</a>
+      
+    </td></tr>
+    
+    <tr><td>PeakBook</td><td>
+      <span style="color:#888">&#128274; Private network &ndash; members only, cannot be searched</span>
+      
+    </td></tr>
+    
+    <tr><td>Creek Gazette Comments</td><td>
+      <span style="color:#c00">&#10008; not found</span>
+    </td></tr>
+    
+    <tr><td>Pine Cone Public Library</td><td>
+      <span style="color:#c00">&#10008; not found</span>
+    </td></tr>
+    
+  </table></div>
+  
+  <p style="font-size:10px;color:#666;margin-top:20px">Handle Hunter only searches public profiles. Powered by HH Engine v1.2b.</p>
+</div>
+
+  <div id="foot">
+    <div class="webring">&laquo; <a href="/weather">prev</a> | <b>Alpine Towns WebRing</b> | <a href="/gazette">next</a> &raquo;</div><br>
+    Best viewed in Netscape Navigator 4.7 or Internet Explorer 5.5 at 800x600 &bull; &copy; 1999&ndash;2026 Cypher Creek Town Council IT Dept.<br>
+    Webmaster: webmaster@cyphercreek.town &bull; <a href="/guestbook">Sign our guestbook!</a>
+  </div>
+</div>
+</body>
+</html>

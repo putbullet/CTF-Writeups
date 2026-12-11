@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ransommit Run™</title>
+<!--
+  Ransommit Run™  -  a CypherCreek Cyberspace arcade game.
+  One self-contained file: vanilla HTML/CSS/JS + <canvas>. No external assets.
+  All art is drawn from tiny pixel maps below; all sound is WebAudio.
+
+  Controls:  Left/Right or A/D steer   Down/S boost   Up/W brake
+             Mouse: point to steer, hold button to boost
+             P pause   M mute   Space/Enter/click start & restart
+-->
+<style>
+  /* ---- late-90s desktop chrome ---- */
+  html, body { margin: 0; }
+  body {
+    background: #1b6f7a;
+    /* tiled "wallpaper": a little snowflake-ish check */
+    background-image:
+      radial-gradient(circle at 25% 25%, rgba(255,255,255,.18) 2px, transparent 3px),
+      radial-gradient(circle at 75% 75%, rgba(255,255,255,.10) 2px, transparent 3px);
+    background-size: 32px 32px;
+    font: 12px Tahoma, Verdana, sans-serif;
+    min-width: 840px;
+    padding: 18px 0;
+  }
+  .win {
+    width: 812px; margin: 0 auto;
+    background: #c0c0c0;
+    border: 3px solid; border-color: #fff #404040 #404040 #fff;
+    box-shadow: 0 0 0 1px #000, 6px 6px 0 rgba(0,0,0,.35);
+  }
+  .titlebar {
+    display: flex; align-items: center; gap: 6px;
+    background: linear-gradient(90deg, #0a246a, #3a6ea5);
+    color: #fff; font: bold 13px Tahoma, sans-serif;
+    padding: 3px 3px 3px 6px; margin: 2px;
+  }
+  .titlebar .t { flex: 1; letter-spacing: .5px; }
+  .titlebar b {
+    display: inline-block; width: 16px; height: 14px; line-height: 12px;
+    text-align: center; color: #000; background: #c0c0c0; font-size: 11px;
+    border: 2px solid; border-color: #fff #404040 #404040 #fff;
+  }
+  .menubar { padding: 2px 6px; }
+  .menubar span { margin-right: 14px; } .menubar u { text-decoration: underline; }
+  .well {
+    margin: 4px; padding: 0; line-height: 0;
+    border: 3px solid; border-color: #404040 #fff #fff #404040;
+    background: #000;
+  }
+  canvas { display: block; width: 800px; height: 600px; image-rendering: pixelated; cursor: crosshair; }
+  .status { display: flex; gap: 4px; margin: 0 4px 4px; }
+  .status div {
+    border: 2px solid; border-color: #808080 #fff #fff #808080;
+    padding: 2px 6px; white-space: nowrap;
+  }
+  .status .grow { flex: 1; }
+  .back { width: 812px; margin: 10px auto 0; text-align: center; }
+  .back a { color: #ffff66; font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="win">
+  <div class="titlebar"><span>&#10052;</span><span class="t">Ransommit Run&trade; &mdash; Mt. Ransommit Ski Patrol Edition</span><b>_</b><b>&#9633;</b><b>&times;</b></div>
+  <div class="menubar"><span><u>G</u>ame</span><span><u>O</u>ptions</span><span><u>H</u>elp</span></div>
+  <div class="well"><canvas id="game" width="800" height="600"></canvas></div>
+  <div class="status">
+    <div class="grow">&larr;/&rarr; or A/D steer &middot; &darr;/S boost &middot; &uarr;/W brake &middot; mouse works too &middot; P pause &middot; M mute</div>
+    <div id="sbHi">HI-SCORE: 0 m</div>
+  </div>
+</div>
+<div class="back"><a href="/">&laquo; Back to the CypherCreek Cyberspace</a></div>
+
+<script>
+'use strict';
+
+/* =====================================================================
+   SETUP & TUNING
+   ===================================================================== */
+const W = 800, H = 600;
+const cv = document.getElementById('game');
+const ctx = cv.getContext('2d');
+
+const PX_PER_M   = 10;     // 10 world pixels = 1 metre
+const PLAYER_SY  = 190;    // skier's fixed screen y (world scrolls up past them)
+const WORLD_W    = 1800;   // obstacle field wraps sideways with this width
+const YETI_AT_M  = 2000;   // when the Bandit Yeti joins the party
+const MAX_HEAD   = 1.25;   // max steering angle (radians from straight down)
+const HUD_H      = 40;
+
+/* =====================================================================
+   PIXEL SPRITES - each map is drawn once to an offscreen canvas
+   '.' = transparent, other chars index into the palette
+   ===================================================================== */
+function makeSprite(rows, scale, pal, outline = null) {
+  let w = Math.max(...rows.map(r => r.length));
+  if (outline) {   // pad by one pixel all round so there is room for the outline
+    rows = ['.'.repeat(w + 2), ...rows.map(r => '.' + r.padEnd(w, '.') + '.'), '.'.repeat(w + 2)];
+    w += 2;
+  }
+  const c = document.createElement('canvas');
+  c.width = w * scale; c.height = rows.length * scale;
+  const g = c.getContext('2d');
+  rows.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) {
+      const col = pal[row[x]];
+      if (col) { g.fillStyle = col; g.fillRect(x * scale, y * scale, scale, scale); }
+    }
+  });
+  if (outline) {   // dark 1-pixel outline so white fur shows up on white snow
+    const sil = document.createElement('canvas'); sil.width = c.width; sil.height = c.height;
+    const sg = sil.getContext('2d');
+    sg.drawImage(c, 0, 0); sg.globalCompositeOperation = 'source-in';
+    sg.fillStyle = outline; sg.fillRect(0, 0, c.width, c.height);
+    const out = document.createElement('canvas'); out.width = c.width; out.height = c.height;
+    const og = out.getContext('2d');
+    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) og.drawImage(sil, dx * scale, dy * scale);
+    og.drawImage(c, 0, 0);
+    return out;
+  }
+  return c;
+}
+
+const PAL = {
+  y: '#ffd400', Y: '#d08a00',            // hat
+  s: '#ffcc99', k: '#111111', c: '#5fe0ff', // skin, black, goggle lens
+  r: '#e8202a', R: '#9c1018',            // jacket
+  b: '#2050d0', B: '#10308a',            // trousers
+  g: '#2a8a44', G: '#155a28', t: '#6b4a2a', // pine + trunk
+  w: '#ffffff', l: '#c6d2e2',            // snow / fur, shade
+  d: '#4d535e', D: '#7c8594', L: '#a9b2c0', // rock
+  m: '#5a1020', W: '#ffffff', S: '#7b8aa0', // yeti mouth, teeth, hands/feet
+};
+
+// Skier body (skis + poles are drawn as lines so they can follow the heading)
+const SKIER = makeSprite([
+  '....yyyy....',
+  '...yyyyyy...',
+  '...YYYYYY...',
+  '..kcckkcck..',
+  '...ssssss...',
+  '....ssss....',
+  '..rrrrrrrr..',
+  '.rrrrRRrrrr.',
+  '.kr.rRRr.rk.',
+  'k...rrrr...k',
+  '...bbbbbb...',
+  '...bbBBbb...',
+  '...bb..bb...',
+  '...kk..kk...',
+], 3, PAL);
+
+const HAT = makeSprite(['..yy..', '.yyyy.', 'YYYYYY'], 3, PAL);
+
+const TREE = makeSprite([
+  '......ww......',
+  '.....wggw.....',
+  '....wggggw....',
+  '....gggGgg....',
+  '...wggGgggw...',
+  '..wgggggGggw..',
+  '....ggGggg....',
+  '...wggggGggw..',
+  '..wggGgggggw..',
+  '.wgggggGggggw.',
+  'wggGgggggggGgw',
+  '..gggggggggg..',
+  '......tt......',
+  '......tt......',
+], 3, PAL);
+
+const STUMP = makeSprite([
+  '..wwwwww..',
+  '.wttttttw.',
+  '..tttttt..',
+  '..tttttt..',
+], 3, PAL);
+
+const ROCK = makeSprite([
+  '....wwww....',
+  '..wwDDDDww..',
+  '.dDDLDDDDDd.',
+  '.dDLDDDDDDd.',
+  'dDDDDDDDDDdd',
+  'ddDDDDDDDddd',
+  '.dddddddddd.',
+], 3, PAL);
+
+// The Bandit Yeti: white fur, black bandit mask, red eyes. Two run frames.
+const YETI_A = makeSprite([
+  '......wwwwwwww......',
+  '.....wwwwwwwwww.....',
+  '....wwwwwwwwwwww....',
+  '...kkkkkkkkkkkkkk...',
+  '...kkkrrkkkkrrkkk...',
+  '....wkkkkkkkkkkw....',
+  '....wwwwwwwwwwww....',
+  '....wwlmmmmmmlww....',
+  '....wwlmWmmWmlww....',
+  '.....wwwwwwwwww.....',
+  '...wwwwwwwwwwwwww...',
+  '..wwwwwwwwwwwwwwww..',
+  '.wwwlwwwwwwwwwwlwww.',
+  '.www.wwwwwwwwww.www.',
+  '.ww..wwwlwwlwww..ww.',
+  '.SS..wwwwwwwwww..SS.',
+  '.....wwwwwwwwww.....',
+  '.....wwww..wwww.....',
+  '.....wwww..wwww.....',
+  '....SSSSS..SSSSS....',
+], 4, PAL, '#2a3550');
+
+const YETI_B = makeSprite([
+  '.SS..............SS.',
+  '.ww...wwwwwwww...ww.',
+  '.ww..wwwwwwwwww..ww.',
+  '.ww.wwwwwwwwwwww.ww.',
+  '..wkkkkkkkkkkkkkkw..',
+  '...kkkrrkkkkrrkkk...',
+  '...wwkkkkkkkkkkww...',
+  '....wwwwwwwwwwww....',
+  '....wwmmmmmmmmww....',
+  '....wwmWmWWmWmww....',
+  '.....wwwwwwwwww.....',
+  '....wwwwwwwwwwww....',
+  '...wwwwwwwwwwwwww...',
+  '...wwwwlwwwwlwwww...',
+  '....wwwwwwwwwwww....',
+  '....wwwwwwwwwwww....',
+  '.....wwwwwwwwww.....',
+  '.....wwww..wwww.....',
+  '.....wwww..wwww.....',
+  '....SSSSS..SSSSS....',
+], 4, PAL, '#2a3550');
+
+// Faint snow texture tile, scrolled with the camera to show movement
+const SPECKS = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = '#f3f7ff'; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 90; i++) {
+    g.fillStyle = Math.random() < 0.5 ? '#dfe8f6' : '#e9eff9';
+    g.fillRect((Math.random() * 64 | 0) * 4, (Math.random() * 64 | 0) * 4, 4, 4);
+  }
+  return c;
+})();
+
+/* =====================================================================
+   SOUND - tiny WebAudio synth (starts on first key/click)
+   ===================================================================== */
+let AC = null, muted = false;
+function audioOn() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+  if (AC && AC.state === 'suspended') AC.resume();
+}
+function tone(f, dur, type = 'square', vol = 0.12, f2 = 0, delay = 0) {
+  if (!AC || muted) return;
+  const t = AC.currentTime + delay;
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur + 0.05);
+}
+function noise(dur, vol = 0.2, delay = 0, cutoff = 1200) {
+  if (!AC || muted) return;
+  const t = AC.currentTime + delay;
+  const buf = AC.createBuffer(1, AC.sampleRate * dur, AC.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = buf; f.type = 'lowpass'; f.frequency.value = cutoff;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  s.connect(f); f.connect(g); g.connect(AC.destination); s.start(t);
+}
+const SFX = {
+  start()  { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.12, 'square', 0.1, 0, i * 0.09)); },
+  crash()  { noise(0.4, 0.3, 0, 900); tone(220, 0.3, 'square', 0.1, 60); },
+  boing()  { tone(300, 0.18, 'triangle', 0.15, 700); },
+  growl()  { tone(70, 1.1, 'sawtooth', 0.22, 45); tone(95, 1.1, 'sawtooth', 0.12, 60); noise(1.0, 0.12, 0, 300); },
+  chomp()  { tone(140, 0.09, 'square', 0.2, 60); noise(0.08, 0.2, 0, 600); },
+  gulp()   { tone(400, 0.25, 'sine', 0.25, 90); },
+  burp()   { tone(90, 0.45, 'sawtooth', 0.25, 55); noise(0.4, 0.15, 0, 250); },
+  over()   { [392, 330, 262, 196].forEach((f, i) => tone(f, 0.25, 'square', 0.1, 0, 0.2 + i * 0.22)); },
+  hiscore(){ [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.1, 'square', 0.09, 0, 0.1 + i * 0.08)); },
+};
+
+/* =====================================================================
+   INPUT
+   ===================================================================== */
+const keys = {};
+const mouse = { x: W / 2, y: PLAYER_SY + 100, down: false, lastMove: -9 };
+let clock = 0; // seconds since load
+
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' '].includes(k)) e.preventDefault();
+  audioOn();
+  if (!keys[k]) onPress(k);
+  keys[k] = true;
+});
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+cv.addEventListener('mousemove', e => {
+  const r = cv.getBoundingClientRect();
+  mouse.x = (e.clientX - r.left) * W / r.width;
+  mouse.y = (e.clientY - r.top) * H / r.height;
+  mouse.lastMove = clock;
+});
+cv.addEventListener('mousedown', e => { audioOn(); mouse.down = true; onPress('click'); e.preventDefault(); });
+addEventListener('mouseup', () => { mouse.down = false; });
+addEventListener('blur', () => { if (state === 'play') paused = true; });
+
+function onPress(k) {
+  if (k === 'm') { muted = !muted; return; }
+  if (state === 'title' && (k === ' ' || k === 'enter' || k === 'click')) return startGame();
+  if (state === 'over' && overT > 1.0 && (k === ' ' || k === 'enter' || k === 'click')) return startGame();
+  if (state === 'play' && (k === 'p' || k === 'escape')) paused = !paused;
+  else if (state === 'play' && paused && k === 'click') paused = false;
+}
+
+/* =====================================================================
+   GAME STATE
+   ===================================================================== */
+let state = 'title', paused = false;
+let player, yeti, obstacles, tracks, puffs, spawnedTo, best, overT, eatT, newHi, popups;
+
+let hiScore = 0;
+try { hiScore = +localStorage.getItem('ransommitRunHi') || 0; } catch (e) {}
+function showHi() { document.getElementById('sbHi').textContent = 'HI-SCORE: ' + hiScore.toLocaleString() + ' m'; }
+showHi();
+
+function startGame() {
+  player = { x: 0, y: 0, h: 0, vel: 120, crashT: 0, invulnT: 0, hopT: 0, spin: 0,
+             stamina: 100, boosting: false, trackAcc: 0 };
+  yeti = { on: false, x: 0, y: 0, t: 0, warnT: 0, roarT: 4 };
+  obstacles = []; tracks = []; puffs = []; popups = [];
+  spawnedTo = 0; best = 0; overT = 0; eatT = 0; newHi = false; paused = false;
+  state = 'play';
+  SFX.start();
+}
+
+const metres = () => Math.max(0, Math.floor(player.y / PX_PER_M));
+const baseSpeed = m => Math.min(250 + m * 0.07, 640);    // px/s, ramps with distance
+
+// Shortest signed horizontal distance in the wrapping obstacle field
+function wrapDx(d) { return ((d % WORLD_W) + WORLD_W * 1.5) % WORLD_W - WORLD_W / 2; }
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* =====================================================================
+   OBSTACLE SPAWNING - rows of random hazards are added below the screen
+   ===================================================================== */
+const HIT = {                      // ellipse hitboxes around the obstacle base
+  tree:  { rx: 14, ry: 8 },
+  rock:  { rx: 18, ry: 9 },
+  mogul: { rx: 22, ry: 10 },
+};
+function spawnRows() {
+  const horizon = player.y + (H - PLAYER_SY) + 120;
+  while (spawnedTo < horizon) {
+    spawnedTo += 30;
+    const m = spawnedTo / PX_PER_M;
+    const expect = Math.min(1.4 + m / 1800, 3.0);         // denser as you go
+    let n = Math.floor(expect) + (Math.random() < expect % 1 ? 1 : 0);
+    while (n--) {
+      const x = player.x + rand(-WORLD_W / 2, WORLD_W / 2);
+      const y = spawnedTo + rand(0, 30);
+      if (y < 380 && Math.abs(wrapDx(x - player.x)) < 140) continue;   // clear start
+      const r = Math.random();
+      const type = r < 0.55 ? 'tree' : r < 0.75 ? 'rock' : 'mogul';
+      obstacles.push({ type, x, y, hit: false, smashed: false });
+    }
+  }
+  obstacles = obstacles.filter(o => o.y > player.y - PLAYER_SY - 100);
+}
+
+function addPuffs(x, y, n, spread = 120) {
+  for (let i = 0; i < n; i++)
+    puffs.push({ x, y, vx: rand(-spread, spread), vy: rand(-spread, spread * 0.4), t: rand(0.3, 0.7), s: rand(3, 7) | 0 });
+}
+function popup(text, x, y, color = '#d00') { popups.push({ text, x, y, t: 1.0, color }); }
+
+/* =====================================================================
+   UPDATE
+   ===================================================================== */
+function update(dt) {
+  clock += dt;
+  if (state === 'title') return;
+  if (state === 'play' && !paused) updatePlay(dt);
+  if (state === 'eaten') updateEaten(dt);
+  if (state === 'over') { overT += dt; yeti.t += dt; }
+  // particles & popups
+  for (const p of puffs) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 200 * dt; p.t -= dt; }
+  puffs = puffs.filter(p => p.t > 0);
+  for (const p of popups) { p.y -= 40 * dt; p.t -= dt; }
+  popups = popups.filter(p => p.t > 0);
+}
+
+function updatePlay(dt) {
+  const P = player, m = metres();
+
+  // ---- steering: keys first, otherwise point with the mouse ----
+  const left  = keys['arrowleft'] || keys['a'];
+  const right = keys['arrowright'] || keys['d'];
+  const steer = (right ? 1 : 0) - (left ? 1 : 0);
+  if (P.crashT <= 0) {
+    if (steer) {
+      P.h = clamp(P.h + steer * 3.2 * dt, -MAX_HEAD, MAX_HEAD);
+    } else if (clock - mouse.lastMove < 2.5 || mouse.down) {
+      const target = clamp(Math.atan2(mouse.x - W / 2, Math.max(mouse.y - PLAYER_SY, 1)), -MAX_HEAD, MAX_HEAD);
+      P.h += clamp(target - P.h, -4 * dt, 4 * dt);
+    } else {
+      P.h += clamp(-P.h, -1.4 * dt, 1.4 * dt);           // drift back to straight
+    }
+  }
+
+  // ---- boost (stamina) & brake ----
+  const wantBoost = keys['arrowdown'] || keys['s'] || mouse.down;
+  const brake = keys['arrowup'] || keys['w'];
+  P.boosting = wantBoost && P.stamina > 0 && P.crashT <= 0;
+  P.stamina = clamp(P.stamina + (P.boosting ? -34 : 14) * dt, 0, 100);
+
+  // ---- speed: chase a target speed (crashes reset it to zero) ----
+  let target = baseSpeed(m) * (P.boosting ? 1.6 : 1) * (brake ? 0.45 : 1) * (1 - 0.35 * Math.abs(Math.sin(P.h)));
+  if (P.crashT > 0) {
+    P.crashT -= dt; P.spin += dt * 16; P.vel = 0;
+    if (P.crashT <= 0) { P.spin = 0; P.invulnT = 1.2; }
+  } else {
+    P.vel += clamp(target - P.vel, -320 * dt, (P.invulnT > 0 ? 260 : 420) * dt);
+  }
+  P.invulnT = Math.max(0, P.invulnT - dt);
+  P.hopT = Math.max(0, P.hopT - dt);
+
+  const vx = P.vel * Math.sin(P.h) * 1.15, vy = P.vel * Math.cos(P.h);
+  P.x += vx * dt; P.y += vy * dt;
+
+  // ski tracks
+  P.trackAcc += Math.hypot(vx, vy) * dt;
+  if (P.trackAcc > 6 && P.hopT <= 0 && P.crashT <= 0) {
+    P.trackAcc = 0; tracks.push({ x: P.x, y: P.y, h: P.h });
+    if (tracks.length > 160) tracks.shift();
+  }
+
+  spawnRows();
+
+  // ---- collisions ----
+  for (const o of obstacles) {
+    if (o.hit || o.smashed) continue;
+    const hb = HIT[o.type], dx = wrapDx(o.x - P.x), dy = o.y - P.y;
+    if ((dx / hb.rx) ** 2 + (dy / hb.ry) ** 2 > 1) continue;
+    if (o.type === 'mogul') {
+      if (P.hopT <= 0 && P.crashT <= 0) { o.hit = true; P.hopT = 0.45; P.vel *= 0.7; SFX.boing(); popup('BOING!', W / 2, PLAYER_SY - 50, '#1a5fd0'); }
+    } else if (P.crashT <= 0 && P.invulnT <= 0 && P.hopT <= 0) {
+      o.hit = true; P.crashT = 0.9; P.vel = 0; SFX.crash();
+      addPuffs(W / 2, PLAYER_SY - 10, 18);
+      popup(o.type === 'tree' ? 'TIMBER!' : 'OUCH!', W / 2, PLAYER_SY - 60);
+    }
+  }
+
+  best = Math.max(best, m);
+
+  // ---- the Bandit Yeti ----
+  if (!yeti.on && m >= YETI_AT_M) {
+    yeti.on = true; yeti.t = 0; yeti.warnT = 3.5;
+    yeti.x = P.x + (Math.random() < 0.5 ? -1 : 1) * 160; yeti.y = P.y - 460;
+    SFX.growl();
+  }
+  if (yeti.on) {
+    yeti.t += dt; yeti.warnT -= dt; yeti.roarT -= dt;
+    // faster than a cruising skier, and it keeps getting faster. Boost to stay ahead!
+    const ys = baseSpeed(m) * 1.12 + 20 + yeti.t * 3;
+    const dx = wrapDx(P.x - yeti.x), dy = P.y - yeti.y, d = Math.hypot(dx, dy) || 1;
+    yeti.x += dx / d * ys * dt; yeti.y += dy / d * ys * dt;
+    if (yeti.roarT <= 0) { yeti.roarT = rand(5, 9); SFX.growl(); }
+    // it barrels straight through trees
+    for (const o of obstacles)
+      if (o.type === 'tree' && !o.smashed && Math.abs(wrapDx(o.x - yeti.x)) < 26 && Math.abs(o.y - yeti.y) < 14) {
+        o.smashed = true; addPuffs(W / 2 + wrapDx(o.x - P.x), PLAYER_SY + o.y - P.y - 20, 10);
+      }
+    if (d < 28) { state = 'eaten'; eatT = 0; yeti.fromX = yeti.x; yeti.fromY = yeti.y; }
+  }
+}
+
+// The signature gag: lunge, chomp, gulp, burp, spit out the hat.
+function updateEaten(dt) {
+  const prev = eatT; eatT += dt;
+  const P = player;
+  if (eatT < 0.35) {
+    const k = eatT / 0.35;
+    yeti.x = yeti.fromX + wrapDx(P.x - yeti.fromX) * k;
+    yeti.y = yeti.fromY + (P.y + 6 - yeti.fromY) * k;
+  }
+  const at = t => prev < t && eatT >= t;
+  if (at(0.35)) addPuffs(W / 2, PLAYER_SY - 20, 22, 160);
+  for (let t = 0.4; t < 1.5; t += 0.22) if (at(t)) SFX.chomp();
+  if (at(1.6)) SFX.gulp();
+  if (at(2.3)) { SFX.burp(); addPuffs(W / 2, PLAYER_SY - 60, 8, 60); }
+  if (eatT >= 3.4) {
+    state = 'over'; overT = 0; yeti.t = 0;
+    if (best > hiScore) {
+      hiScore = best; newHi = true;
+      try { localStorage.setItem('ransommitRunHi', hiScore); } catch (e) {}
+      showHi(); SFX.hiscore();
+    } else SFX.over();
+  }
+}
+
+/* =====================================================================
+   DRAWING
+   ===================================================================== */
+function bevel(x, y, w, h, fill = '#c0c0c0', inset = false) {
+  ctx.fillStyle = fill; ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = inset ? '#404040' : '#ffffff';
+  ctx.fillRect(x, y, w, 3); ctx.fillRect(x, y, 3, h);
+  ctx.fillStyle = inset ? '#ffffff' : '#404040';
+  ctx.fillRect(x, y + h - 3, w, 3); ctx.fillRect(x + w - 3, y, 3, h);
+}
+function text(s, x, y, size = 18, color = '#000', align = 'left', shadow = null) {
+  ctx.font = `bold ${size}px "Courier New", Courier, monospace`;
+  ctx.textAlign = align; ctx.textBaseline = 'middle';
+  if (shadow) { ctx.fillStyle = shadow; ctx.fillText(s, x + Math.max(2, size / 12), y + Math.max(2, size / 12)); }
+  ctx.fillStyle = color; ctx.fillText(s, x, y);
+}
+function bubble(s, x, y) {
+  ctx.font = 'bold 20px "Courier New", monospace';
+  const w = ctx.measureText(s).width + 20;
+  ctx.fillStyle = '#000'; ctx.fillRect(x - w / 2 - 2, y - 18, w + 4, 36);
+  ctx.fillStyle = '#fff'; ctx.fillRect(x - w / 2, y - 16, w, 32);
+  ctx.beginPath(); ctx.moveTo(x - 8, y + 16); ctx.lineTo(x + 2, y + 30); ctx.lineTo(x + 8, y + 16); ctx.fill();
+  text(s, x, y, 20, '#000', 'center');
+}
+
+function drawBackground() {
+  const camY = player ? player.y - PLAYER_SY : clock * 120;
+  const camX = player ? player.x : 0;
+  const ox = -(((camX % 256) + 256) % 256), oy = -(((camY % 256) + 256) % 256);
+  for (let x = ox; x < W; x += 256) for (let y = oy; y < H; y += 256) ctx.drawImage(SPECKS, x, y);
+}
+
+function screenPos(wx, wy) { return [W / 2 + wrapDx(wx - player.x), PLAYER_SY + (wy - player.y)]; }
+
+function drawTracks() {
+  ctx.fillStyle = '#cfd9ea';
+  for (const t of tracks) {
+    const [sx, sy] = screenPos(t.x, t.y);
+    if (sy < HUD_H - 10 || sy > H) continue;
+    const px = Math.cos(t.h) * 6, py = -Math.sin(t.h) * 6;
+    ctx.fillRect(sx - px - 2, sy - py - 2, 4, 4); ctx.fillRect(sx + px - 2, sy + py - 2, 4, 4);
+  }
+}
+
+function drawMogul(sx, sy) {
+  ctx.fillStyle = '#d7e3f3'; ctx.fillRect(sx - 24, sy - 6, 48, 9); ctx.fillRect(sx - 18, sy - 11, 36, 6);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(sx - 15, sy - 11, 18, 4); ctx.fillRect(sx - 21, sy - 6, 12, 3);
+  ctx.fillStyle = '#b6c6de'; ctx.fillRect(sx - 20, sy + 3, 40, 3);
+}
+
+function drawSkier(sx, sy) {
+  const P = player;
+  if (P.crashT > 0) {                       // tumbling: spinning body, skis flying
+    ctx.save(); ctx.translate(sx, sy - 20); ctx.rotate(P.spin);
+    ctx.drawImage(SKIER, -18, -21); ctx.restore();
+    ctx.strokeStyle = '#e8202a'; ctx.lineWidth = 4;
+    for (let i = 0; i < 2; i++) {
+      const a = P.spin * (i ? 1.3 : -0.9), r = 22;
+      ctx.beginPath(); ctx.moveTo(sx + Math.cos(a) * r - Math.sin(a) * 14, sy - 14 + Math.sin(a) * r + Math.cos(a) * 14);
+      ctx.lineTo(sx + Math.cos(a) * r + Math.sin(a) * 14, sy - 14 + Math.sin(a) * r - Math.cos(a) * 14); ctx.stroke();
+    }
+    for (let i = 0; i < 3; i++) {           // cartoon stars
+      const a = clock * 6 + i * 2.1;
+      text('*', sx + Math.cos(a) * 26, sy - 48 + Math.sin(a) * 8, 18, '#e0b000', 'center');
+    }
+    return;
+  }
+  if (P.invulnT > 0 && Math.floor(clock * 14) % 2) return;   // post-crash blink
+  const lift = P.hopT > 0 ? Math.sin(P.hopT / 0.45 * Math.PI) * 16 : 0;
+  if (lift) { ctx.fillStyle = 'rgba(80,100,140,.25)'; ctx.fillRect(sx - 14, sy - 3, 28, 6); }
+  const fy = sy - lift;
+  // skis follow the heading
+  const dx = Math.sin(P.h), dy = Math.cos(P.h), nx = dy, ny = -dx;
+  ctx.strokeStyle = '#e8202a'; ctx.lineWidth = 4; ctx.lineCap = 'square';
+  for (const s of [-5, 5]) {
+    ctx.beginPath();
+    ctx.moveTo(sx + nx * s - dx * 14, fy + ny * s - dy * 14);
+    ctx.lineTo(sx + nx * s + dx * 18, fy + ny * s + dy * 18); ctx.stroke();
+  }
+  // poles
+  ctx.strokeStyle = '#555'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(sx - 16, fy - 13); ctx.lineTo(sx - 20 - dx * 6, fy + 4);
+  ctx.moveTo(sx + 16, fy - 13); ctx.lineTo(sx + 20 - dx * 6, fy + 4); ctx.stroke();
+  ctx.drawImage(SKIER, sx - 18 + P.h * 3, fy - 42);
+  if (P.boosting) {
+    ctx.fillStyle = '#9fb4d4';
+    for (let i = 0; i < 3; i++) ctx.fillRect(sx - 20 + i * 18 + rand(-2, 2), fy - 60 - rand(0, 12), 4, 10);
+  }
+}
+
+// Yeti is drawn in its own local space: feet at (0,0), 80 units tall.
+// opts: frame (0/1), zoom, squash (swallow), mouth (open height), skis (poking out)
+function drawYeti(sx, sy, opts = {}) {
+  const frame = opts.frame != null ? opts.frame : Math.floor(clock * 7) % 2;
+  const img = frame ? YETI_B : YETI_A;
+  const z = opts.zoom || 1, sq = opts.squash || 1;
+  ctx.save(); ctx.translate(sx, sy); ctx.scale(z * (2 - sq), z * sq);
+  ctx.drawImage(img, -44, -84);
+  if (opts.mouth) {                         // big open chomping mouth over the sprite
+    const mx = -22, my = -54, mh = opts.mouth;
+    ctx.fillStyle = '#111'; ctx.fillRect(mx, my, 44, mh);
+    ctx.fillStyle = '#5a1020'; ctx.fillRect(mx + 4, my + 4, 36, Math.max(0, mh - 8));
+    ctx.fillStyle = '#fff';
+    for (let i = 0; i < 5; i++) { ctx.fillRect(mx + 4 + i * 8, my, 4, 5); ctx.fillRect(mx + 4 + i * 8, my + mh - 5, 4, 5); }
+  }
+  if (opts.skis) {                          // the skier's skis sticking out of its mouth
+    ctx.strokeStyle = '#e8202a'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(-50, -52); ctx.lineTo(44, -42); ctx.moveTo(-44, -40); ctx.lineTo(50, -54); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawWorld() {
+  drawBackground();
+  drawTracks();
+  // collect everything on the slope and paint back-to-front by y
+  const items = [];
+  for (const o of obstacles) {
+    const [sx, sy] = screenPos(o.x, o.y);
+    if (sy < -60 || sy > H + 80 || sx < -60 || sx > W + 60) continue;
+    items.push({ y: sy, draw: () => {
+      if (o.type === 'tree') ctx.drawImage(o.smashed ? STUMP : TREE, sx - (o.smashed ? 15 : 21), sy - (o.smashed ? 12 : 42));
+      else if (o.type === 'rock') ctx.drawImage(ROCK, sx - 18, sy - 18);
+      else drawMogul(sx, sy);
+    }});
+  }
+  const playerHidden = state === 'over' || (state === 'eaten' && eatT >= 0.35);
+  if (!playerHidden) items.push({ y: PLAYER_SY, draw: () => drawSkier(W / 2, PLAYER_SY) });
+  if (yeti.on && state !== 'over' && state !== 'eaten') {
+    const [sx, sy] = screenPos(yeti.x, yeti.y);
+    items.push({ y: sy, draw: () => drawYeti(sx, sy) });
+  }
+  items.sort((a, b) => a.y - b.y).forEach(i => i.draw());
+
+  for (const p of puffs) { ctx.fillStyle = '#ffffff'; ctx.fillRect(p.x, p.y, p.s, p.s); ctx.fillStyle = '#c9d6ea'; ctx.fillRect(p.x + p.s, p.y + p.s, 2, 2); }
+  for (const p of popups) text(p.text, p.x, p.y, 22, p.color, 'center', '#fff');
+}
+
+function drawYetiIndicator() {
+  if (!yeti.on || state !== 'play') return;
+  const [sx, sy] = screenPos(yeti.x, yeti.y);
+  const dist = Math.max(0, Math.round((player.y - yeti.y) / PX_PER_M));
+  if (sy < HUD_H + 70) {                     // off the top of the screen: show where it is
+    const x = clamp(sx, 60, W - 60), flash = Math.floor(clock * 4) % 2;
+    ctx.fillStyle = flash ? '#d00' : '#900';
+    ctx.beginPath(); ctx.moveTo(x, HUD_H + 6); ctx.lineTo(x - 12, HUD_H + 24); ctx.lineTo(x + 12, HUD_H + 24); ctx.fill();
+    text(`YETI ${dist}m`, x, HUD_H + 36, 14, '#900', 'center', '#fff');
+  }
+  if (yeti.warnT > 0 && Math.floor(clock * 5) % 2) {
+    bevel(170, 250, 460, 70, '#ffe14a');
+    text('!! THE BANDIT YETI !!', W / 2, 272, 28, '#c00', 'center', '#000');
+    text('...is coming down the mountain', W / 2, 302, 16, '#000', 'center');
+  }
+}
+
+function drawHUD() {
+  bevel(0, 0, W, HUD_H);
+  const m = player ? (state === 'play' ? metres() : best) : 0;
+  bevel(8, 7, 210, 26, '#000', true);
+  text('DIST ' + String(m).padStart(6, '0') + 'm', 18, 21, 18, '#3cff3c');
+  bevel(226, 7, 160, 26, '#000', true);
+  const kmh = player ? Math.round(player.vel / PX_PER_M * 3.6) : 0;
+  text('SPD ' + String(kmh).padStart(3, ' ') + 'km/h', 236, 21, 18, '#ffd400');
+  // boost meter
+  text('BOOST', 400, 21, 14, '#000');
+  bevel(452, 9, 120, 22, '#000', true);
+  if (player) {
+    ctx.fillStyle = player.stamina > 25 ? '#3c8cff' : '#ff3c3c';
+    ctx.fillRect(455, 12, 114 * player.stamina / 100, 16);
+  }
+  bevel(582, 7, 210, 26, '#000', true);
+  text('HI ' + String(hiScore).padStart(6, '0') + 'm', 592, 21, 18, '#ff5aff');
+  if (muted) text('MUTE', W - 50, H - 16, 14, '#888', 'center');
+}
+
+function drawTitle() {
+  drawBackground();
+  // Mt. Ransommit
+  ctx.fillStyle = '#8fa6c8';
+  ctx.beginPath(); ctx.moveTo(60, 430); ctx.lineTo(300, 140); ctx.lineTo(380, 220); ctx.lineTo(430, 170); ctx.lineTo(740, 430); ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.moveTo(250, 200); ctx.lineTo(300, 140); ctx.lineTo(350, 200); ctx.lineTo(325, 190); ctx.lineTo(300, 210); ctx.lineTo(275, 188); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(400, 200); ctx.lineTo(430, 170); ctx.lineTo(470, 205); ctx.lineTo(440, 198); ctx.fill();
+  ctx.fillStyle = '#f3f7ff'; ctx.fillRect(0, 430, W, H - 430);
+  // the yeti peeking over the ridge, eyes darting
+  const peek = 6 + Math.sin(clock * 1.5) * 6;
+  ctx.save(); ctx.beginPath(); ctx.rect(380, 100, 140, 120 + 0); ctx.clip();
+  drawYeti(450, 248 - peek - 40, { frame: 0 });
+  ctx.restore();
+  ctx.fillStyle = '#8fa6c8'; ctx.beginPath(); ctx.moveTo(380, 220); ctx.lineTo(430, 170); ctx.lineTo(520, 245); ctx.lineTo(380, 245); ctx.fill();
+  for (const [x, y] of [[90, 470], [150, 520], [640, 480], [700, 540], [560, 560], [240, 560]]) ctx.drawImage(TREE, x, y);
+
+  text('RANSOMMIT RUN', W / 2, 330, 64, '#ffd400', 'center', '#7a1010');
+  text('™', W / 2 + 262, 306, 22, '#7a1010', 'center');
+  text('Escape the Bandit Yeti down Mt. Ransommit!', W / 2, 382, 18, '#0a246a', 'center');
+  bevel(200, 410, 400, 92);
+  text('<-/->  A/D   steer        ', W / 2, 432, 15, '#000', 'center');
+  text('  DOWN  S    boost (meter)', W / 2, 452, 15, '#000', 'center');
+  text('  UP    W    brake         ', W / 2, 472, 15, '#000', 'center');
+  text('or steer with the mouse', W / 2, 490, 13, '#444', 'center');
+  if (Math.floor(clock * 2.5) % 2) text('PRESS SPACE OR CLICK TO START', W / 2, 545, 24, '#c00', 'center', '#fff');
+  text('HI-SCORE ' + hiScore.toLocaleString() + ' m', W / 2, 580, 16, '#0a246a', 'center');
+}
+
+function drawEaten() {
+  const [sx, sy] = screenPos(yeti.x, yeti.y);
+  const t = eatT;
+  const Z = 1 + Math.min(t / 0.35, 1) * 0.6;   // yeti looms bigger as it lunges
+  if (t < 0.35) {
+    drawYeti(sx, sy, { frame: 1, zoom: Z });
+    text('!', W / 2, PLAYER_SY - 62, 30, '#d00', 'center', '#fff');
+  } else if (t < 1.5) {                   // CHOMP CHOMP CHOMP, skis poking out
+    const open = Math.floor((t - 0.35) / 0.11) % 2 === 0;
+    drawYeti(sx, sy, { frame: 0, zoom: Z, mouth: open ? 26 : 8, skis: t < 1.2 });
+    const s = 34 + Math.sin(t * 30) * 5;
+    text('CHOMP!', sx + 150, sy - 90, s, '#d00', 'center', '#000');
+  } else if (t < 2.2) {                   // GULP: swallow squash
+    const sq = 1 + Math.sin((t - 1.5) / 0.7 * Math.PI) * 0.12;
+    drawYeti(sx, sy, { frame: 0, zoom: Z, squash: sq });
+    bubble('GULP.', sx + 130, sy - 100);
+  } else {                                // BURP + the hat gets spat out
+    drawYeti(sx, sy, { frame: 1, zoom: Z, mouth: t < 2.6 ? 22 : 0 });
+    bubble('BURP!', sx + 130, sy - 100);
+    const k = t - 2.3;
+    if (k > 0) {
+      const hx = sx + k * 160, hy = sy - 80 - k * 280 + k * k * 320;
+      ctx.save(); ctx.translate(hx, hy); ctx.rotate(k * 8); ctx.drawImage(HAT, -9, -5); ctx.restore();
+    }
+  }
+}
+
+function drawOver() {
+  // the yeti does a smug little victory hop
+  ctx.fillStyle = 'rgba(0,0,40,.35)'; ctx.fillRect(0, HUD_H, W, H - HUD_H);
+  const hop = Math.abs(Math.sin(overT * 5)) * 14;
+  drawYeti(W / 2, 258 - hop, { frame: Math.floor(overT * 2.5) % 2, zoom: 1.5 });
+  if (overT > 0.6) bubble(['Yum.', 'More skiers pls', 'Tasty!'][Math.floor(overT / 2.5) % 3], W / 2 + 150, 150);
+  bevel(170, 260, 460, 260);
+  ctx.fillStyle = '#0a246a'; ctx.fillRect(176, 266, 448, 28);
+  text('Ransommit Run™ - GAME OVER', 186, 280, 15, '#fff');
+  text('The Bandit Yeti ate you!', W / 2, 325, 26, '#c00', 'center');
+  text('Distance: ' + best.toLocaleString() + ' m', W / 2, 372, 22, '#000', 'center');
+  text('Hi-score: ' + hiScore.toLocaleString() + ' m', W / 2, 404, 18, '#0a246a', 'center');
+  if (newHi && Math.floor(clock * 4) % 2) text('*** NEW HI-SCORE! ***', W / 2, 438, 20, '#d000d0', 'center');
+  if (overT > 1.0) text('SPACE / CLICK to ski again', W / 2, 488, 18, '#000', 'center');
+}
+
+function draw() {
+  ctx.imageSmoothingEnabled = false;
+  if (state === 'title') { drawTitle(); drawHUD(); return; }
+  drawWorld();
+  if (state === 'eaten') drawEaten();
+  if (state === 'over') drawOver();
+  drawYetiIndicator();
+  drawHUD();
+  if (paused) {
+    ctx.fillStyle = 'rgba(0,0,40,.4)'; ctx.fillRect(0, HUD_H, W, H - HUD_H);
+    bevel(270, 260, 260, 80);
+    text('PAUSED', W / 2, 290, 30, '#000', 'center');
+    text('P or click to resume', W / 2, 322, 14, '#333', 'center');
+  }
+}
+
+/* =====================================================================
+   MAIN LOOP
+   ===================================================================== */
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.033, (now - last) / 1000); last = now;
+  update(dt); draw();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

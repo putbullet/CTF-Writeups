@@ -1,0 +1,160 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The CypherCreek Cyberspace</title>
+<style>
+  body { margin:0; background:#3a6ea5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M20 4l3 9 9 0-7 6 3 9-8-6-8 6 3-9-7-6 9 0z' fill='%23ffffff' fill-opacity='.06'/%3E%3C/svg%3E"); font:12px Tahoma, Verdana, Geneva, sans-serif; color:#000; }
+  a { color:#0000cc; } a:visited { color:#551a8b; } a:hover { color:#cc0000; }
+  #page { max-width:960px; margin:0 auto; background:#fff; border:2px outset #c0c0c0; }
+  #top { background:linear-gradient(#0a246a,#3a6ea5); color:#fff; padding:10px 14px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  #top .logo { font:bold 26px "Trebuchet MS", Arial, sans-serif; letter-spacing:1px; text-shadow:2px 2px 0 #000; }
+  #top .logo span { color:#ffcc00; }
+  #top .sub { font-size:11px; color:#cfe0ff; }
+  #top form { margin-left:auto; }
+  .btn { font:11px Tahoma, sans-serif; background:#d4d0c8; border:2px outset #fff; padding:2px 8px; cursor:pointer; }
+  .btn:active { border-style:inset; }
+  input[type=text] { font:12px Tahoma, sans-serif; border:2px inset #d4d0c8; padding:2px; }
+  #nav { background:#d4d0c8; border-top:1px solid #fff; border-bottom:1px solid #808080; padding:3px 8px; font-size:11px; }
+  #nav a { color:#000; text-decoration:none; padding:2px 6px; } #nav a:hover { background:#0a246a; color:#fff; }
+  marquee, .ticker { background:#000; color:#00ff00; font:12px "Courier New", monospace; padding:3px 0; display:block; }
+  #cols { display:flex; gap:10px; padding:10px; flex-wrap:wrap; }
+  #left { width:180px; flex:none; } #main { flex:1; min-width:260px; } #right { width:200px; flex:none; }
+  @media (max-width:760px){ #left,#right{ width:100%; } }
+  .box { border:1px solid #7f9db9; margin-bottom:10px; background:#fff; }
+  .box h3 { margin:0; background:linear-gradient(#ffffff,#c6d3f7); border-bottom:1px solid #7f9db9; font-size:11px; padding:4px 6px; color:#0a246a; text-transform:uppercase; }
+  .box .in { padding:6px 8px; }
+  .box ul { margin:0; padding-left:16px; } .box li { margin:3px 0; }
+  .site-tile { display:flex; gap:10px; align-items:flex-start; padding:8px; border:1px dashed #9db; margin-bottom:8px; background:#fbfdff; }
+  .site-tile .ico { width:56px; height:56px; flex:none; border:2px outset #ccc; display:flex; align-items:center; justify-content:center; font-size:30px; }
+  .site-tile h4 { margin:0 0 3px; font-size:14px; }
+  .new { background:#ff0000; color:#fff; font:bold 9px Verdana; padding:0 3px; animation:blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { visibility:hidden; } }
+  .construction { background:repeating-linear-gradient(45deg,#ffcc00 0 14px,#000 14px 28px); padding:4px; }
+  .construction div { background:#ffcc00; font:bold 12px "Comic Sans MS", cursive; text-align:center; padding:4px; }
+  .counter { font:bold 16px "Courier New", monospace; background:#000; color:#ff3333; padding:2px 6px; letter-spacing:3px; display:inline-block; border:2px inset #888; }
+  #foot { background:#d4d0c8; border-top:2px groove #fff; text-align:center; font-size:10px; padding:8px; color:#333; }
+  .webring { display:inline-block; border:2px ridge #c0c0c0; padding:4px 10px; margin:6px 0; background:#fffbe6; }
+  hr { border:0; border-top:2px groove #ddd; }
+  table.data { border-collapse:collapse; width:100%; } table.data td, table.data th { border:1px solid #9ab; padding:4px 6px; text-align:left; }
+  table.data th { background:#dfe8f6; }
+  .wrap-x { overflow-x:auto; }
+</style>
+
+</head>
+<body>
+<div id="page">
+  <div id="top">
+    <div>
+      <div class="logo">The <span>CypherCreek</span> Cyberspace</div>
+      <div class="sub">Your gateway to the Information Superhighway &mdash; Cypher Creek, Pop. 1,337</div>
+    </div>
+    <form action="/library" method="get">
+      <input type="text" name="q" size="16" placeholder="Search the library...">
+      <input class="btn" type="submit" value="Go!">
+    </form>
+  </div>
+  <div id="nav">
+    <a href="/">&#127968; Home</a> |
+    <a href="/towncryer/">Town Cryer</a> |
+    <a href="/peakbook/">PeakBook</a> |
+    <a href="/trekkie/">Trekkie</a> |
+    <a href="/gazette">Gazette</a> |
+    <a href="/weather">Weather</a> |
+    <a href="/library">Library</a> |
+    <a href="/handlehunter">Handle Hunter</a> |
+    <a href="/guestbook">Guestbook</a>
+  </div>
+  
+<marquee scrollamount="4">*** Welcome to the CypherCreek Cyberspace! *** Snow expected on the Ridge Trail this weekend *** Cobble's Bakery: Friday bake sale is back! *** Town Hall: bin collection moves to Thursdays in December *** Trekkie Winter Challenge now open ***</marquee>
+<div id="cols">
+  <div id="left">
+    <div class="box"><h3>&#128193; Town Directory</h3><div class="in"><ul>
+      <li><b>Community</b><ul><li><a href="/towncryer/">The Town Cryer</a></li><li><a href="/peakbook/">PeakBook</a></li><li><a href="/guestbook">Guestbook</a></li></ul></li>
+      <li><b>Sport &amp; Outdoors</b><ul><li><a href="/trekkie/">Trekkie</a></li><li><a href="/weather">Mountain Weather</a></li></ul></li>
+      <li><b>News</b><ul><li><a href="/gazette">Creek Gazette</a></li></ul></li>
+      <li><b>Games</b><ul><li><a href="/games/ransommit-run">Ransommit Run&trade;</a></li><li><a href="/games/one-eyed-hacks">One Eyed Hacks</a></li></ul></li>
+      <li><b>Services</b><ul><li><a href="/library">Pine Cone Library</a></li><li><a href="/handlehunter">Handle Hunter</a></li></ul></li>
+    </ul></div></div>
+    <div class="box"><h3>&#128344; Opening Hours</h3><div class="in" style="font-size:11px">
+      <b>Town Hall</b> 9&ndash;5 Mon&ndash;Fri<br>
+      <b>Library</b> 10&ndash;6 Tue&ndash;Sat<br>
+      <b>Medical Centre</b> 8:30&ndash;6 Mon&ndash;Fri<br>
+      <b>Granite Gym</b> 6&ndash;10 daily<br>
+      <b>The Rusty Crampon</b> 12&ndash;late
+    </div></div>
+    <div class="box"><h3>Visitors</h3><div class="in" style="text-align:center">You are visitor number<br><span class="counter">0013393</span><br><small>since March 1999</small></div></div>
+  </div>
+
+  <div id="main">
+    <div class="construction"><div>&#128679; This page is ALWAYS under construction! &#128679;</div></div>
+    <h2 style="font:bold 18px 'Trebuchet MS',sans-serif;color:#0a246a;margin:12px 0 4px">Welcome, neighbour!</h2>
+    <p>The <b>CypherCreek Cyberspace</b> is our little corner of the World Wide Web. Everything the town gets up to online lives right here &mdash; hop in using the links below. Don't forget to bookmark this page (press <b>Ctrl+D</b>)!</p>
+
+    <div class="site-tile"><div class="ico" style="background:#1f3a68;color:#ffd75e">&#128276;</div><div>
+      <h4><a href="/towncryer/">The Town Cryer</a></h4>
+      The original Cypher Creek message board. Gossip, lost cats, trail reports and the never-ending pie debate. <i>Est. 2003.</i></div></div>
+
+    <div class="site-tile"><div class="ico" style="background:#2f5d50;color:#fff">&#9968;&#65039;</div><div>
+      <h4><a href="/peakbook/">PeakBook</a> <span class="new">NEW!</span></h4>
+      Connect and share with the folks in your valley. Post on walls, swap messages and see what the neighbours are up to.</div></div>
+
+    <div class="site-tile"><div class="ico" style="background:#1d1f24;color:#ff5a1f">&#9650;</div><div>
+      <h4><a href="/trekkie/">Trekkie</a></h4>
+      Log your runs, rides and hikes and see the whole town's activity on the <a href="/trekkie/map">live Town Map</a>. Give kudos, chase the leaderboard!</div></div>
+
+    <div class="site-tile"><div class="ico" style="background:#f5f0e1">&#128240;</div><div>
+      <h4><a href="/gazette">The Creek Gazette</a></h4>
+      All the news that fits, from the Town Hall to the top of the Ridge.</div></div>
+
+    <div class="site-tile"><div class="ico" style="background:#dff1ff">&#127784;&#65039;</div><div>
+      <h4><a href="/weather">Mountain Weather</a></h4>
+      5-day forecast for the valley and the summit, straight from the weather station on Lookout Peak.</div></div>
+
+    <div class="site-tile"><div class="ico" style="background:#fff3d6">&#128218;</div><div>
+      <h4><a href="/library">Pine Cone Public Library</a></h4>
+      Search the catalogue and check what's new on the shelves.</div></div>
+
+    <div class="site-tile"><div class="ico" style="background:#eafbe7">&#128269;</div><div>
+      <h4><a href="/handlehunter">Handle Hunter&trade;</a> <span class="new">HOT!</span></h4>
+      Lost touch with a buddy? Type in their screen name and we'll search the whole Cyberspace for them!</div></div>
+
+    <h2 style="font:bold 18px 'Trebuchet MS',sans-serif;color:#0a246a;margin:16px 0 4px">&#127918; The Arcade</h2>
+    <div class="site-tile"><div class="ico" style="background:#eaf4ff;color:#c00">&#9975;&#65039;</div><div>
+      <h4><a href="/games/ransommit-run">Ransommit Run&trade;</a> <span class="new">NEW!</span></h4>
+      Ski for your life down Mt. Ransommit! Dodge the pines, rocks and moguls... and whatever you do, don't let the <b>Bandit Yeti</b> catch you. Beat the HI-SCORE!</div></div>
+
+    <div class="site-tile"><div class="ico" style="background:#2a0007;color:#ff4060">&#9824;</div><div>
+      <h4><a href="/games/one-eyed-hacks">One Eyed Hacks</a> <span class="new">LIVE!</span></h4>
+      The Creek's members-only parlour. Grab a cue and play <b>Community Pool</b> against your neighbours &mdash; more tables coming soon. Keep one eye open.</div></div>
+  </div>
+
+  <div id="right">
+    <div class="box"><h3>&#127784; Weather Now</h3><div class="in" style="text-align:center">
+      <div style="font-size:34px">&#10052;&#65039;</div><b>-4&deg;C</b> Light snow<br><small>Summit: -11&deg;C, wind 40km/h</small><br><a href="/weather">5-day forecast &raquo;</a></div></div>
+    <div class="box"><h3>&#128240; Headlines</h3><div class="in"><ul>
+      <li><a href="/gazette#lights">Winter lights switch-on date set</a></li>
+      <li><a href="/gazette#bakeoff">Cobble takes bake-off gold</a></li>
+      <li><a href="/gazette#trail">Ridge Trail bridge reopens</a></li>
+      <li><a href="/gazette#library">Library extends Saturday hours</a></li>
+    </ul></div></div>
+    <div class="box"><h3>Cool Links</h3><div class="in" style="font-size:11px">
+      &#9658; <a href="/trekkie/map">Town Activity Map</a><br>
+      &#9658; <a href="/towncryer/members">Who's on the Cryer?</a><br>
+      &#9658; <a href="/guestbook">Sign the guestbook</a><br>
+      &#9658; <a href="/games/ransommit-run">Play Ransommit Run&trade;</a><br>
+      &#9658; <a href="/games/one-eyed-hacks">Shoot pool at One Eyed Hacks</a><br><br>
+      <div style="border:1px solid #000;background:#ffffcc;padding:4px;text-align:center;font-family:'Comic Sans MS',cursive">Made with Notepad &#128221;</div>
+    </div></div>
+  </div>
+</div>
+
+  <div id="foot">
+    <div class="webring">&laquo; <a href="/weather">prev</a> | <b>Alpine Towns WebRing</b> | <a href="/gazette">next</a> &raquo;</div><br>
+    Best viewed in Netscape Navigator 4.7 or Internet Explorer 5.5 at 800x600 &bull; &copy; 1999&ndash;2026 Cypher Creek Town Council IT Dept.<br>
+    Webmaster: webmaster@cyphercreek.town &bull; <a href="/guestbook">Sign our guestbook!</a>
+  </div>
+</div>
+</body>
+</html>

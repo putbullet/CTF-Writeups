@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PeakBook</title>
+<style>
+* { box-sizing:border-box; }
+body { margin:0; background:#eceff0; font:11px "Lucida Grande", Tahoma, Verdana, Arial, sans-serif; color:#333; }
+a { color:#2f6b52; text-decoration:none; } a:hover { text-decoration:underline; }
+.bar { background:#2f5d50; border-bottom:1px solid #1d3d34; }
+.bar .in { max-width:980px; margin:0 auto; padding:6px 12px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.brand { color:#fff; font:bold 22px "Lucida Grande", Tahoma, sans-serif; letter-spacing:-1px; display:flex; align-items:center; gap:6px; }
+.brand:hover { text-decoration:none; }
+.bar nav a { color:#d8ebe3; font-weight:bold; margin-right:12px; font-size:12px; }
+.bar .right { margin-left:auto; } .bar .right a { color:#d8ebe3; margin-left:12px; font-size:11px; }
+.badge { background:#d33; color:#fff; border-radius:8px; padding:0 5px; font-size:10px; font-weight:bold; }
+.page { max-width:980px; margin:0 auto; padding:12px; display:grid; grid-template-columns:160px 1fr; gap:14px; }
+.page.wide { grid-template-columns:1fr; }
+@media (max-width:720px){ .page { grid-template-columns:1fr; } .side { display:none; } }
+.side a { display:block; padding:4px 6px; font-size:12px; border-bottom:1px solid #dde3e1; }
+.box { background:#fff; border:1px solid #c5cecb; margin-bottom:12px; }
+.box h3 { margin:0; background:#e2ebe7; border-bottom:1px solid #c5cecb; padding:5px 8px; font-size:11px; color:#2f4f45; }
+.box .in { padding:8px 10px; }
+.post { display:flex; gap:8px; padding:10px; border-bottom:1px solid #e3e8e6; }
+.post:last-child { border-bottom:0; }
+.pic { width:50px; height:50px; object-fit:cover; border:1px solid #c5cecb; flex:none; }
+.pic.sm { width:32px; height:32px; } .pic.lg { width:180px; height:180px; }
+.post .meta { color:#888; font-size:10px; margin-top:4px; }
+.post .txt { font-size:12px; margin-top:3px; line-height:1.4; }
+.cm { background:#f2f5f4; padding:6px; margin-top:6px; display:flex; gap:6px; font-size:11px; }
+.btn { background:#3f7a68; color:#fff; border:1px solid #2a5a4b; padding:4px 10px; font:bold 11px "Lucida Grande", Tahoma, sans-serif; cursor:pointer; }
+input[type=text], input[type=password], textarea { border:1px solid #9fb0aa; padding:4px; font:12px "Lucida Grande", Tahoma, sans-serif; }
+table.info td { padding:3px 6px; font-size:11px; vertical-align:top; } table.info td.k { color:#777; text-align:right; width:110px; }
+.friends { display:grid; grid-template-columns:repeat(auto-fill,minmax(64px,1fr)); gap:8px; text-align:center; }
+.friends img { width:56px; height:56px; object-fit:cover; border:1px solid #c5cecb; }
+.foot { text-align:center; color:#889; padding:16px; font-size:10px; }
+</style>
+
+</head><body>
+<div class="bar"><div class="in">
+  <a class="brand" href="/peakbook/"><svg width="26" height="22" viewBox="0 0 26 22"><path d="M1 21 L9 6 L13 13 L17 4 L25 21 Z" fill="#fff"/><path d="M17 4 L19.5 9 L17 8 L15 9.2Z" fill="#2f5d50"/></svg>peakbook</a>
+  
+  <div class="right"><a href="/">cyberspace</a></div>
+</div></div>
+
+<div style="max-width:980px;margin:0 auto;padding:30px 12px;display:flex;gap:40px;flex-wrap:wrap;align-items:flex-start">
+  <div style="flex:1;min-width:260px">
+    <h1 style="font:bold 26px 'Lucida Grande',Tahoma,sans-serif;color:#2f5d50;margin-top:0">peakbook helps you connect and share with the folks in your valley.</h1>
+    <svg viewBox="0 0 420 180" style="width:100%;max-width:420px">
+      <path d="M0 180 L90 60 L140 120 L210 20 L290 120 L330 80 L420 180Z" fill="#cfdcd6"/>
+      <path d="M210 20 L235 58 L210 50 L188 60Z" fill="#fff"/><path d="M90 60 L105 80 L90 76 L76 82Z" fill="#fff"/>
+      
+      <circle cx="60" cy="128" r="11" fill="#3f7a68"/><rect x="48" y="140" width="24" height="26" rx="8" fill="#3f7a68"/>
+      <circle cx="110" cy="138" r="11" fill="#3f7a68"/><rect x="98" y="150" width="24" height="26" rx="8" fill="#3f7a68"/>
+      <circle cx="170" cy="126" r="11" fill="#3f7a68"/><rect x="158" y="138" width="24" height="26" rx="8" fill="#3f7a68"/>
+      <circle cx="250" cy="136" r="11" fill="#3f7a68"/><rect x="238" y="148" width="24" height="26" rx="8" fill="#3f7a68"/>
+      <circle cx="310" cy="128" r="11" fill="#3f7a68"/><rect x="298" y="140" width="24" height="26" rx="8" fill="#3f7a68"/>
+      <circle cx="370" cy="138" r="11" fill="#3f7a68"/><rect x="358" y="150" width="24" height="26" rx="8" fill="#3f7a68"/>
+    </svg>
+    <p style="font-size:13px">&#10004; See what your neighbours are up to<br>&#10004; Share photos from the slopes<br>&#10004; Send private messages to friends</p>
+  </div>
+  <div class="box" style="width:300px">
+    <h3>Log in to peakbook</h3>
+    <div class="in">
+      
+      <form method="post">
+        <p>Email or username:<br><input type="text" name="login" style="width:100%" autofocus></p>
+        <p>Password:<br><input type="password" name="password" style="width:100%"></p>
+        <button class="btn" type="submit">Log in</button>
+      </form>
+      <p style="color:#777">Membership is open to residents of Cypher Creek and the valley. Ask at the Town Hall to join.</p>
+    </div>
+  </div>
+</div>
+
+<div class="foot">PeakBook &copy; 2026 &middot; A Cypher Creek Network &middot; About &middot; Privacy &middot; Terms</div>
+</body></html>

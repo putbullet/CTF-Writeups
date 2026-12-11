@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ivy_cycles | Trekkie</title>
+<style>
+:root { --o:#ff5a1f; --bg:#16181d; --card:#20232a; --line:#2e323b; --tx:#e9eaee; --mut:#9aa0ab; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--tx); font:14px/1.45 "Helvetica Neue", Arial, sans-serif; }
+a { color:var(--o); text-decoration:none; } a:hover { text-decoration:underline; }
+header { background:#0f1013; border-bottom:3px solid var(--o); }
+header .in { max-width:1080px; margin:0 auto; padding:10px 16px; display:flex; align-items:center; gap:22px; flex-wrap:wrap; }
+.logo { font:900 24px/1 "Arial Black", Arial, sans-serif; letter-spacing:3px; color:#fff; display:flex; align-items:center; gap:8px; }
+.logo svg { width:30px; height:30px; }
+header nav a { color:#cfd2d8; font-weight:600; margin-right:16px; font-size:13px; text-transform:uppercase; letter-spacing:1px; }
+header nav a:hover { color:var(--o); text-decoration:none; }
+header .me { margin-left:auto; font-size:13px; color:var(--mut); }
+.wrap { max-width:1080px; margin:0 auto; padding:18px 16px 40px; }
+.grid { display:grid; grid-template-columns: 1fr 300px; gap:18px; } @media (max-width:820px){ .grid { grid-template-columns:1fr; } }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:14px; }
+.card h3 { margin:0 0 10px; font-size:13px; text-transform:uppercase; letter-spacing:1.5px; color:var(--mut); }
+.av { width:42px; height:42px; border-radius:50%; object-fit:cover; border:2px solid var(--line); background:#333; flex:none; }
+.av.big { width:110px; height:110px; border-width:3px; border-color:var(--o); }
+.act-head { display:flex; gap:10px; align-items:center; }
+.act-title { font-size:17px; font-weight:700; margin:8px 0 6px; color:#fff; }
+.stats { display:flex; gap:22px; flex-wrap:wrap; }
+.stat b { display:block; font-size:18px; color:#fff; } .stat span { font-size:11px; color:var(--mut); text-transform:uppercase; letter-spacing:1px; }
+.mut { color:var(--mut); font-size:12px; }
+.pill { display:inline-block; font-size:11px; padding:2px 8px; border-radius:20px; background:#2b2f37; color:#cfd2d8; }
+.btn { display:inline-block; background:var(--o); color:#fff; border:0; padding:9px 18px; border-radius:6px; font-weight:700; cursor:pointer; font-size:14px; }
+.btn:hover { text-decoration:none; filter:brightness(1.1); }
+input[type=text], input[type=password] { width:100%; padding:10px; border-radius:6px; border:1px solid var(--line); background:#111318; color:#fff; font-size:14px; }
+table.lb { width:100%; border-collapse:collapse; } table.lb td { padding:6px 4px; border-bottom:1px solid var(--line); }
+footer { text-align:center; color:#5d626c; font-size:12px; padding:20px; }
+.adm a { color:#0645ad; }
+</style>
+<style>
+svg.townmap { width:100%; height:auto; display:block; background:#dfe8d2; border-radius:8px; }
+svg.townmap .lbl, svg.townmap .lbl text { font:600 11px "Helvetica Neue", Arial, sans-serif; fill:#4b5348; }
+svg.townmap .lbl.strong { fill:#a33; font-weight:700; }
+svg.townmap .lbl.water { fill:#3f7aa6; font-style:italic; }
+svg.townmap .lbl.road { fill:#8a8a7c; font-size:10px; font-weight:400; }
+svg.townmap .lbl.trail { fill:#7a5a35; font-size:10px; }
+</style>
+
+</head><body>
+<header><div class="in">
+  <a class="logo" href="/trekkie/"><svg viewBox="0 0 30 30"><path d="M3 25 L12 8 L17 17 L20 12 L27 25 Z" fill="#ff5a1f"/><path d="M12 8 L14.5 12.7 L12 11.5 L9.8 12.6 Z" fill="#fff"/></svg>TREKKIE</a>
+  <nav><a href="/trekkie/">Feed</a><a href="/trekkie/map">Town Map</a><a href="/trekkie/athletes">Athletes</a><a href="/">&larr; Cyberspace</a></nav>
+  <div class="me"><a href="/trekkie/login">Log in</a></div>
+</div></header>
+<div class="wrap">
+<div class="grid">
+  <div><div class="card">
+  <div class="act-head">
+    <img class="av" src="/media/avatars/seed_ivy.png" alt="">
+    <div><a href="/trekkie/athlete/ivy_cycles"><b>Ivy Sterling</b></a>
+      <div class="mut">30 Oct 2026 at 07:44 &middot; 🚴 Ride</div></div>
+  </div>
+  <div class="act-title"><a style="color:#fff" href="/trekkie/activity/45">Commute</a></div>
+  <div class="stats">
+    <div class="stat"><b>1.07 km</b><span>Distance</span></div>
+    <div class="stat"><b>2m 34s</b><span>Time</span></div>
+    <div class="stat"><b>25.0 km/h</b><span>Speed</span></div>
+  </div>
+  <a href="/trekkie/activity/45"><svg class="townmap" viewBox="0 0 1000 700" style="margin-top:10px;max-height:260px">
+    
+<rect x="0" y="0" width="1000" height="700" fill="#dfe8d2"/>
+<polygon points="760,0 1000,0 1000,170 960,120 920,150 880,90 830,110" fill="#c9d3c3"/>
+<polygon points="860,0 1000,0 1000,90 950,50 905,70" fill="#b8c3b2"/>
+<polygon points="960,0 1000,0 1000,40 985,25" fill="#f4f7fb"/>
+<ellipse cx="160" cy="130" rx="110" ry="65" fill="#9cc9e6" stroke="#7fb3d5" stroke-width="2"/>
+<text x="160" y="134" text-anchor="middle" class="lbl water">Lake Lockbox</text>
+<path d="M0,300 C200,280 320,250 500,270 S800,320 1000,290" fill="none" stroke="#8cbfe0" stroke-width="16" stroke-linecap="round"/>
+<text x="230" y="282" class="lbl water" transform="rotate(-6 230 282)">Cypher Creek</text>
+<!-- roads -->
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#c4c4b8" stroke-width="13">
+    <path d="M120,380 L880,380"/><path d="M500,30 L500,680"/><path d="M270,200 L880,200"/>
+    <path d="M880,200 L880,640"/><path d="M120,380 L120,650"/><path d="M500,560 L880,560"/>
+  </g>
+  <g stroke="#ffffff" stroke-width="9">
+    <path d="M120,380 L880,380"/><path d="M500,30 L500,680"/><path d="M270,200 L880,200"/>
+    <path d="M880,200 L880,640"/><path d="M120,380 L120,650"/><path d="M500,560 L880,560"/>
+  </g>
+  <path d="M880,200 C920,150 930,90 975,40" stroke="#a07a4f" stroke-width="3" stroke-dasharray="7 5"/>
+  <ellipse cx="160" cy="130" rx="128" ry="82" stroke="#a07a4f" stroke-width="3" stroke-dasharray="7 5"/>
+</g>
+<text x="300" y="374" class="lbl road">High Street</text>
+<text x="508" y="120" class="lbl road" transform="rotate(90 508 120)">Main Road</text>
+<text x="600" y="194" class="lbl road">Clinic Road</text>
+<text x="888" y="470" class="lbl road" transform="rotate(90 888 470)">Pinecrest Avenue</text>
+<text x="128" y="520" class="lbl road" transform="rotate(90 128 520)">Old Mill Lane</text>
+<text x="640" y="554" class="lbl road">School Road</text>
+<text x="905" y="120" class="lbl trail">Ridge Trail</text>
+<!-- landmarks -->
+<g class="bld">
+  <rect x="700" y="130" width="100" height="55" rx="3" fill="#f3f3f3" stroke="#b55"/>
+  <path d="M742,142 h16 v10 h10 v16 h-10 v10 h-16 v-10 h-10 v-16 h10z" fill="#d33"/>
+  <rect x="300" y="395" width="80" height="45" rx="3" fill="#e8e1d6" stroke="#8a7a66"/>
+  <rect x="380" y="330" width="60" height="40" rx="3" fill="#e8e1d6" stroke="#8a7a66"/>
+  <rect x="560" y="330" width="60" height="40" rx="3" fill="#f6e6d0" stroke="#a87b44"/>
+  <rect x="640" y="395" width="60" height="40" rx="3" fill="#dde3ee" stroke="#5a6b8c"/>
+  <rect x="410" y="395" width="70" height="40" rx="3" fill="#efe6c9" stroke="#8c7a3b"/>
+  <rect x="540" y="580" width="110" height="50" rx="3" fill="#e9e0ef" stroke="#7a5b8c"/>
+  <circle cx="500" cy="380" r="16" fill="#f5f5ef" stroke="#999"/>
+  <circle cx="975" cy="40" r="7" fill="#a07a4f"/>
+</g>
+<g class="houses" fill="#d9cfc0" stroke="#9c8f7d">
+  
+  <rect x="905" y="300" width="20" height="16" rx="2"/>
+  <rect x="935" y="300" width="20" height="16" rx="2"/>
+  <rect x="905" y="345" width="20" height="16" rx="2"/>
+  <rect x="935" y="345" width="20" height="16" rx="2"/>
+  <rect x="965" y="345" width="20" height="16" rx="2"/>
+  <rect x="905" y="420" width="20" height="16" rx="2"/>
+  <rect x="935" y="420" width="20" height="16" rx="2"/>
+  <rect x="965" y="420" width="20" height="16" rx="2"/>
+  <rect x="905" y="470" width="20" height="16" rx="2"/>
+  <rect x="935" y="470" width="20" height="16" rx="2"/>
+  <rect x="905" y="520" width="20" height="16" rx="2"/>
+  <rect x="935" y="520" width="20" height="16" rx="2"/>
+  <rect x="965" y="520" width="20" height="16" rx="2"/>
+  <rect x="905" y="600" width="20" height="16" rx="2"/>
+  <rect x="935" y="600" width="20" height="16" rx="2"/>
+  
+  <rect x="60" y="410" width="18" height="15" rx="2"/>
+  <rect x="85" y="410" width="18" height="15" rx="2"/>
+  <rect x="60" y="450" width="18" height="15" rx="2"/>
+  <rect x="85" y="450" width="18" height="15" rx="2"/>
+  <rect x="60" y="500" width="18" height="15" rx="2"/>
+  <rect x="85" y="500" width="18" height="15" rx="2"/>
+  <rect x="60" y="550" width="18" height="15" rx="2"/>
+  <rect x="85" y="550" width="18" height="15" rx="2"/>
+  <rect x="60" y="600" width="18" height="15" rx="2"/>
+  <rect x="85" y="600" width="18" height="15" rx="2"/>
+  <rect x="150" y="470" width="18" height="15" rx="2"/>
+  <rect x="150" y="520" width="18" height="15" rx="2"/>
+  <rect x="150" y="580" width="18" height="15" rx="2"/>
+</g>
+<g class="lbl">
+  <text x="750" y="124" text-anchor="middle" class="lbl strong">Medical Centre</text>
+  <text x="340" y="455" text-anchor="middle">Granite Gym</text>
+  <text x="410" y="325" text-anchor="middle">The Rusty Crampon</text>
+  <text x="590" y="325" text-anchor="middle">Cobble's Bakery</text>
+  <text x="670" y="450" text-anchor="middle">Sheriff's Office</text>
+  <text x="445" y="450" text-anchor="middle">Library</text>
+  <text x="595" y="645" text-anchor="middle">Cypher Creek School</text>
+  <text x="500" y="410" text-anchor="middle">Town Square</text>
+  <text x="935" y="290" text-anchor="middle">Pinecrest Estate</text>
+  <text x="80" y="398" text-anchor="middle">Old Mill</text>
+  <text x="960" y="62" text-anchor="end">Lookout Peak</text>
+</g>
+    <polyline points="880.7,470.9 878.4,462.5 880.6,455.0 881.5,449.9 879.5,440.5 880.5,435.7 881.6,427.7 878.7,419.8 879.8,412.3 881.5,404.8 881.0,399.8 878.9,392.5 880.3,383.4 881.2,377.4 878.5,369.6 879.7,362.2 878.7,355.4 880.4,347.8 880.5,342.3 879.2,335.6 879.2,327.9 880.9,322.3 879.4,312.3 881.6,305.1 879.6,298.5 878.9,292.5 881.6,285.1 879.6,276.7 879.4,269.5 879.7,264.7 879.6,257.4 880.3,251.3 880.2,242.7 880.2,235.2 878.9,229.1 878.5,220.1 878.7,212.9 878.7,206.4 881.6,199.9 872.2,200.6 866.4,199.0 857.0,201.5 849.7,199.3 844.0,200.6 837.0,199.2 828.4,199.7 820.9,198.5 815.0,198.4 809.1,198.9 800.0,199.2 793.5,201.5 787.0,199.7 778.2,200.1 771.4,200.1 766.0,199.3 758.1,200.6 749.7,201.1 751.2,193.6 750.0,185.0" fill="none" stroke="#ff5a1f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg></a>
+  <div class="mut" style="margin-top:6px">&#128079; 11 kudos</div>
+</div><div class="card">
+  <div class="act-head">
+    <img class="av" src="/media/avatars/seed_ivy.png" alt="">
+    <div><a href="/trekkie/athlete/ivy_cycles"><b>Ivy Sterling</b></a>
+      <div class="mut">27 Oct 2026 at 07:15 &middot; 🚴 Ride</div></div>
+  </div>
+  <div class="act-title"><a style="color:#fff" href="/trekkie/activity/43">Commute</a></div>
+  <div class="stats">
+    <div class="stat"><b>1.05 km</b><span>Distance</span></div>
+    <div class="stat"><b>2m 35s</b><span>Time</span></div>
+    <div class="stat"><b>24.5 km/h</b><span>Speed</span></div>
+  </div>
+  <a href="/trekkie/activity/43"><svg class="townmap" viewBox="0 0 1000 700" style="margin-top:10px;max-height:260px">
+    
+<rect x="0" y="0" width="1000" height="700" fill="#dfe8d2"/>
+<polygon points="760,0 1000,0 1000,170 960,120 920,150 880,90 830,110" fill="#c9d3c3"/>
+<polygon points="860,0 1000,0 1000,90 950,50 905,70" fill="#b8c3b2"/>
+<polygon points="960,0 1000,0 1000,40 985,25" fill="#f4f7fb"/>
+<ellipse cx="160" cy="130" rx="110" ry="65" fill="#9cc9e6" stroke="#7fb3d5" stroke-width="2"/>
+<text x="160" y="134" text-anchor="middle" class="lbl water">Lake Lockbox</text>
+<path d="M0,300 C200,280 320,250 500,270 S800,320 1000,290" fill="none" stroke="#8cbfe0" stroke-width="16" stroke-linecap="round"/>
+<text x="230" y="282" class="lbl water" transform="rotate(-6 230 282)">Cypher Creek</text>
+<!-- roads -->
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#c4c4b8" stroke-width="13">
+    <path d="M120,380 L880,380"/><path d="M500,30 L500,680"/><path d="M270,200 L880,200"/>
+    <path d="M880,200 L880,640"/><path d="M120,380 L120,650"/><path d="M500,560 L880,560"/>
+  </g>
+  <g stroke="#ffffff" stroke-width="9">
+    <path d="M120,380 L880,380"/><path d="M500,30 L500,680"/><path d="M270,200 L880,200"/>
+    <path d="M880,200 L880,640"/><path d="M120,380 L120,650"/><path d="M500,560 L880,560"/>
+  </g>
+  <path d="M880,200 C920,150 930,90 975,40" stroke="#a07a4f" stroke-width="3" stroke-dasharray="7 5"/>
+  <ellipse cx="160" cy="130" rx="128" ry="82" stroke="#a07a4f" stroke-width="3" stroke-dasharray="7 5"/>
+</g>
+<text x="300" y="374" class="lbl road">High Street</text>
+<text x="508" y="120" class="lbl road" transform="rotate(90 508 120)">Main Road</text>
+<text x="600" y="194" class="lbl road">Clinic Road</text>
+<text x="888" y="470" class="lbl road" transform="rotate(90 888 470)">Pinecrest Avenue</text>
+<text x="128" y="520" class="lbl road" transform="rotate(90 128 520)">Old Mill Lane</text>
+<text x="640" y="554" class="lbl road">School Road</text>
+<text x="905" y="120" class="lbl trail">Ridge Trail</text>
+<!-- landmarks -->
+<g class="bld">
+  <rect x="700" y="130" width="100" height="55" rx="3" fill="#f3f3f3" stroke="#b55"/>
+  <path d="M742,142 h16 v10 h10 v16 h-10 v10 h-16 v-10 h-10 v-16 h10z" fill="#d33"/>
+  <rect x="300" y="395" width="80" height="45" rx="3" fill="#e8e1d6" stroke="#8a7a66"/>
+  <rect x="380" y="330" width="60" height="40" rx="3" fill="#e8e1d6" stroke="#8a7a66"/>
+  <rect x="560" y="330" width="60" height="40" rx="3" fill="#f6e6d0" stroke="#a87b44"/>
+  <rect x="640" y="395" width="60" height="40" rx="3" fill="#dde3ee" stroke="#5a6b8c"/>
+  <rect x="410" y="395" width="70" height="40" rx="3" fill="#efe6c9" stroke="#8c7a3b"/>
+  <rect x="540" y="580" width="110" height="50" rx="3" fill="#e9e0ef" stroke="#7a5b8c"/>
+  <circle cx="500" cy="380" r="16" fill="#f5f5ef" stroke="#999"/>
+  <circle cx="975" cy="40" r="7" fill="#a07a4f"/>
+</g>
+<g class="houses" fill="#d9cfc0" stroke="#9c8f7d">
+  
+  <rect x="905" y="300" width="20" height="16" rx="2"/>
+  <rect x="935" y="300" width="20" height="16" rx="2"/>
+  <rect x="905" y="345" width="20" height="16" rx="2"/>
+  <rect x="935" y="345" width="20" height="16" rx="2"/>
+  <rect x="965" y="345" width="20" height="16" rx="2"/>
+  <rect x="905" y="420" width="20" height="16" rx="2"/>
+  <rect x="935" y="420" width="20" height="16" rx="2"/>
+  <rect x="965" y="420" width="20" height="16" rx="2"/>
+  <rect x="905" y="470" width="20" height="16" rx="2"/>
+  <rect x="935" y="470" width="20" height="16" rx="2"/>
+  <rect x="905" y="520" width="20" height="16" rx="2"/>
+  <rect x="935" y="520" width="20" height="16" rx="2"/>
+  <rect x="965" y="520" width="20" height="16" rx="2"/>
+  <rect x="905" y="600" width="20" height="16" rx="2"/>
+  <rect x="935" y="600" width="20" height="16" rx="2"/>
+  
+  <rect x="60" y="410" width="18" height="15" rx="2"/>
+  <rect x="85" y="410" width="18" height="15" rx="2"/>
+  <rect x="60" y="450" width="18" height="15" rx="2"/>
+  <rect x="85" y="450" width="18" height="15" rx="2"/>
+  <rect x="60" y="500" width="18" height="15" rx="2"/>
+  <rect x="85" y="500" width="18" height="15" rx="2"/>
+  <rect x="60" y="550" width="18" height="15" rx="2"/>
+  <rect x="85" y="550" width="18" height="15" rx="2"/>
+  <rect x="60" y="600" width="18" height="15" rx="2"/>
+  <rect x="85" y="600" width="18" height="15" rx="2"/>
+  <rect x="150" y="470" width="18" height="15" rx="2"/>
+  <rect x="150" y="520" width="18" height="15" rx="2"/>
+  <rect x="150" y="580" width="18" height="15" rx="2"/>
+</g>
+<g class="lbl">
+  <text x="750" y="124" text-anchor="middle" class="lbl strong">Medical Centre</text>
+  <text x="340" y="455" text-anchor="middle">Granite Gym</text>
+  <text x="410" y="325" text-anchor="middle">The Rusty Crampon</text>
+  <text x="590" y="325" text-anchor="middle">Cobble's Bakery</text>
+  <text x="670" y="450" text-anchor="middle">Sheriff's Office</text>
+  <text x="445" y="450" text-anchor="middle">Library</text>
+  <text x="595" y="645" text-anchor="middle">Cypher Creek School</text>
+  <text x="500" y="410" text-anchor="middle">Town Square</text>
+  <text x="935" y="290" text-anchor="middle">Pinecrest Estate</text>
+  <text x="80" y="398" text-anchor="middle">Old Mill</text>
+  <text x="960" y="62" text-anchor="end">Lookout Peak</text>
+</g>
+    <polyline points="880.7,469.3 880.0,462.3 878.6,456.8 881.0,447.2 880.9,442.2 878.9,433.4 881.3,426.9 881.3,418.7 881.0,411.6 878.8,405.1 880.6,400.3 881.5,392.1 881.2,384.1 879.1,376.8 878.7,369.0 881.3,364.1 878.7,355.0 879.9,349.5 880.8,342.9 881.4,335.8 879.3,329.3 880.1,322.2 880.5,312.2 880.5,306.6 880.7,300.8 880.4,292.6 880.3,285.9 881.5,278.0 880.3,269.7 880.1,263.6 880.0,256.2 880.7,250.3 880.5,243.5 881.5,235.0 880.1,227.5 880.7,220.7 880.8,213.9 881.3,208.2 881.3,200.0 871.5,199.2 864.8,200.0 859.7,198.7 850.3,201.4 843.3,201.0 837.8,200.8 829.2,201.3 820.7,198.9 814.4,199.6 808.8,200.3 800.7,201.2 794.9,200.3 785.5,198.5 777.9,199.9 770.9,198.6 764.4,198.4 757.5,200.9 749.2,198.8 749.8,190.9 750.0,185.0" fill="none" stroke="#ff5a1f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg></a>
+  <div class="mut" style="margin-top:6px">&#128079; 11 kudos</div>
+</div><div class="card">
+  <div class="act-head">
+    <img class="av" src="/media/avatars/seed_ivy.png" alt="">
+    <div><a href="/trekkie/athlete/ivy_cycles"><b>Ivy Sterling</b></a>
+      <div class="mut">24 Oct 2026 at 07:05 &middot; 🚴 Ride</div></div>
+  </div>
+  <div class="act-title"><a style="color:#fff" href="/trekkie/activity/48">Commute</a></div>
+  <div class="stats">
+    <div class="stat"><b>1.05 km</b><span>Distance</span></div>
+    <div class="stat"><b>2m 31s</b><span>Time</span></div>
+    <div class="stat"><b>25.1 km/h</b><span>Speed</span></div>
+  </div>
+  <a href="/trekkie/activity/48"><svg class="townmap" viewBox="0 0 1000 700" style="margin-top:10px;max-height:260px">
+    
+<rect x="0" y="0" width="1000" height="700" fill="#dfe8d2"/>
+<polygon points="760,0 1000,0 1000,170 960,120 920,150 880,90 830,110" fill="#c9d3c3"/>
+<polygon points="860,0 1000,0 1000,90 950,50 905,70" fill="#b8c3b2"/>
+<polygon points="960,0 1000,0 1000,40 985,25" fill="#f4f7fb"/>
+<ellipse cx="160" cy="130" rx="110" ry="65" fill="#9cc9e6" stroke="#7fb3d5" stroke-width="2"/>
+<text x="160" y="134" text-anchor="middle" class="lbl water">Lake Lockbox</text>
+<path d="M0,300 C200,280 320,250 500,270 S800,320 1000,290" fill="none" stroke="#8cbfe0" stroke-width="16" stroke-linecap="round"/>
+<text x="230" y="282" class="lbl water" transform="rotate(-6 230 282)">Cypher Creek</text>
+<!-- roads -->
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#c4c4b8" stroke-width="13">
+    <path d="M120,380 L880,380"/><path d="M500,30 L500,680"/><path d="M270,200 L880,200"/>
+    <path d="M880,200 L880,640"/><path d="M120,380 L120,650"/><path d="M500,560 L880,560"/>
+  </g>
+  <g stroke="#ffffff" stroke-width="9">
+    <path d="M120,380 L880,380"/><path d="M500,30 L500,680"/><path d="M270,200 L880,200"/>
+    <path d="M880,200 L880,640"/><path d="M120,380 L120,650"/><path d="M500,560 L880,560"/>
+  </g>
+  <path d="M880,200 C920,150 930,90 975,40" stroke="#a07a4f" stroke-width="3" stroke-dasharray="7 5"/>
+  <ellipse cx="160" cy="130" rx="128" ry="82" stroke="#a07a4f" stroke-width="3" stroke-dasharray="7 5"/>
+</g>
+<text x="300" y="374" class="lbl road">High Street</text>
+<text x="508" y="120" class="lbl road" transform="rotate(90 508 120)">Main Road</text>
+<text x="600" y="194" class="lbl road">Clinic Road</text>
+<text x="888" y="470" class="lbl road" transform="rotate(90 888 470)">Pinecrest Avenue</text>
+<text x="128" y="520" class="lbl road" transform="rotate(90 128 520)">Old Mill Lane</text>
+<text x="640" y="554" class="lbl road">School Road</text>
+<text x="905" y="120" class="lbl trail">Ridge Trail</text>
+<!-- landmarks -->
+<g class="bld">
+  <rect x="700" y="130" width="100" height="55" rx="3" fill="#f3f3f3" stroke="#b55"/>
+  <path d="M742,142 h16 v10 h10 v16 h-10 v10 h-16 v-10 h-10 v-16 h10z" fill="#d33"/>
+  <rect x="300" y="395" width="80" height="45" rx="3" fill="#e8e1d6" stroke="#8a7a66"/>
+  <rect x="380" y="330" width="60" height="40" rx="3" fill="#e8e1d6" stroke="#8a7a66"/>
+  <rect x="560" y="330" width="60" height="40" rx="3" fill="#f6e6d0" stroke="#a87b44"/>
+  <rect x="640" y="395" width="60" height="40" rx="3" fill="#dde3ee" stroke="#5a6b8c"/>
+  <rect x="410" y="395" width="70" height="40" rx="3" fill="#efe6c9" stroke="#8c7a3b"/>
+  <rect x="540" y="580" width="110" height="50" rx="3" fill="#e9e0ef" stroke="#7a5b8c"/>
+  <circle cx="500" cy="380" r="16" fill="#f5f5ef" stroke="#999"/>
+  <circle cx="975" cy="40" r="7" fill="#a07a4f"/>
+</g>
+<g class="houses" fill="#d9cfc0" stroke="#9c8f7d">
+  
+  <rect x="905" y="300" width="20" height="16" rx="2"/>
+  <rect x="935" y="300" width="20" height="16" rx="2"/>
+  <rect x="905" y="345" width="20" height="16" rx="2"/>
+  <rect x="935" y="345" width="20" height="16" rx="2"/>
+  <rect x="965" y="345" width="20" height="16" rx="2"/>
+  <rect x="905" y="420" width="20" height="16" rx="2"/>
+  <rect x="935" y="420" width="20" height="16" rx="2"/>
+  <rect x="965" y="420" width="20" height="16" rx="2"/>
+  <rect x="905" y="470" width="20" height="16" rx="2"/>
+  <rect x="935" y="470" width="20" height="16" rx="2"/>
+  <rect x="905" y="520" width="20" height="16" rx="2"/>
+  <rect x="935" y="520" width="20" height="16" rx="2"/>
+  <rect x="965" y="520" width="20" height="16" rx="2"/>
+  <rect x="905" y="600" width="20" height="16" rx="2"/>
+  <rect x="935" y="600" width="20" height="16" rx="2"/>
+  
+  <rect x="60" y="410" width="18" height="15" rx="2"/>
+  <rect x="85" y="410" width="18" height="15" rx="2"/>
+  <rect x="60" y="450" width="18" height="15" rx="2"/>
+  <rect x="85" y="450" width="18" height="15" rx="2"/>
+  <rect x="60" y="500" width="18" height="15" rx="2"/>
+  <rect x="85" y="500" width="18" height="15" rx="2"/>
+  <rect x="60" y="550" width="18" height="15" rx="2"/>
+  <rect x="85" y="550" width="18" height="15" rx="2"/>
+  <rect x="60" y="600" width="18" height="15" rx="2"/>
+  <rect x="85" y="600" width="18" height="15" rx="2"/>
+  <rect x="150" y="470" width="18" height="15" rx="2"/>
+  <rect x="150" y="520" width="18" height="15" rx="2"/>
+  <rect x="150" y="580" width="18" height="15" rx="2"/>
+</g>
+<g class="lbl">
+  <text x="750" y="124" text-anchor="middle" class="lbl strong">Medical Centre</text>
+  <text x="340" y="455" text-anchor="middle">Granite Gym</text>
+  <text x="410" y="325" text-anchor="middle">The Rusty Crampon</text>
+  <text x="590" y="325" text-anchor="middle">Cobble's Bakery</text>
+  <text x="670" y="450" text-anchor="middle">Sheriff's Office</text>
+  <text x="445" y="450" text-anchor="middle">Library</text>
+  <text x="595" y="645" text-anchor="middle">Cypher Creek School</text>
+  <text x="500" y="410" text-anchor="middle">Town Square</text>
+  <text x="935" y="290" text-anchor="middle">Pinecrest Estate</text>
+  <text x="80" y="398" text-anchor="middle">Old Mill</text>
+  <text x="960" y="62" text-anchor="end">Lookout Peak</text>
+</g>
+    <polyline points="879.2,469.4 879.8,463.6 880.8,456.8 881.3,447.4 880.3,442.9 879.7,435.0 880.7,426.2 879.8,419.3 880.7,414.3 880.1,405.3 880.2,398.3 880.6,392.2 881.0,383.5 878.8,376.7 879.5,370.1 879.1,364.7 879.3,355.0 878.5,348.0 878.8,343.2 879.7,333.7 880.5,326.5 879.1,320.4 881.2,314.8 880.8,305.2 880.8,300.6 878.7,292.0 880.8,284.4 881.5,278.7 880.3,270.8 880.5,262.7 879.5,256.8 879.2,249.7 880.8,241.3 879.7,235.4 881.2,229.9 878.5,220.1 879.0,214.9 881.4,207.8 879.3,198.5 873.1,200.6 866.6,199.4 857.3,200.5 852.3,201.2 843.0,199.9 837.4,200.8 827.9,200.0 822.7,199.4 816.2,200.8 808.2,200.8 799.4,200.6 794.4,198.6 784.8,199.8 778.6,200.4 771.2,200.5 764.0,198.7 756.9,199.7 750.2,200.0 749.5,193.6 750.0,185.0" fill="none" stroke="#ff5a1f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg></a>
+  <div class="mut" style="margin-top:6px">&#128079; 3 kudos</div>
+</div><div class="card">
+  <div class="act-head">
+    <img class="av" src="/media/avatars/seed_ivy.png" alt="">
+    <div><a href="/trekkie/athlete/ivy_cycles"><b>Ivy Sterling</b></a>
+      <div class="mut">23 Oct 2026 at 07:11 &middot; 🚴 Ride</div></div>
+  </div>
+  <div class="act-title"><a style="color:#fff" href="/trekkie/activity/44">Commute</a></div>
+  <div class="stats">
+    <div class="stat"><b>1.05 km</b><span>Distance</span></div>
+    <div class="stat"><b>2m 30s</b><span>Time</span></div>
+    <div class="stat"><b>25.2 km/h</b><span>Speed</span></div>
+  </div>
+  <a href="/trekkie/activity/44"><svg class="townmap" viewBox="0 0 1000 700" style="margin-top:10px;max-height:260px">
+    
+<rect x="0" y="0" width="1000" height="700" fill="#dfe8d2"/>
+<polygon points="760,0 1000,0 1000,170 960,120 920,150 880,90 830,110" fill="#c9d3c3"/>
+<polygon points="860,0 1000,0 1000,90 950,50 905,70" fill="#b8c3b2"/>
+<polygon points="960,0 1000,0 1000,40 985,25" fill="#f4f7fb"/>
+<ellipse cx="160" cy="130" rx="110" ry="65" fill="#9cc9e6" stroke="#7fb3d5" stroke-width="2"/>
+<text x="160" y="134" text-anchor="middle" class="lbl water">Lake Lockbox</text>
+<path d="M0,300 C200,280 320,250 500,270 S800,320 1000,290" fill="none" stroke="#8cbfe0" stroke-width="16" stroke-linecap="round"/>
+<text x="230" y="282" class="lbl water" transform="rotate(-6 230 282)">Cypher Creek</text>
+<!-- roads -->
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#c4c4b8" stroke-width="13">
+    <path d="M120,380 L880,380"/><path d="M500,30 L500,680"/><path d="M270,200 L880,200"/>
+    <path d="M880,200 L880,640"/><path d="M120,380 L120,650"/><path d="M500,560 L880,560"/>
+  </g>
+  <g stroke="#ffffff" stroke-width="9">
+    <path d="M120,380 L880,380"/><path d="M500,30 L500,680"/><path d="M270,200 L880,200"/>
+    <path d="M880,200 L880,640"/><path d="M120,380 L120,650"/><path d="M500,560 L880,560"/>
+  </g>
+  <path d="M880,200 C920,150 930,90 975,40" stroke="#a07a4f" stroke-width="3" stroke-dasharray="7 5"/>
+  <ellipse cx="160" cy="130" rx="128" ry="82" stroke="#a07a4f" stroke-width="3" stroke-dasharray="7 5"/>
+</g>
+<text x="300" y="374" class="lbl road">High Street</text>
+<text x="508" y="120" class="lbl road" transform="rotate(90 508 120)">Main Road</text>
+<text x="600" y="194" class="lbl road">Clinic Road</text>
+<text x="888" y="470" class="lbl road" transform="rotate(90 888 470)">Pinecrest Avenue</text>
+<text x="128" y="520" class="lbl road" transform="rotate(90 128 520)">Old Mill Lane</text>
+<text x="640" y="554" class="lbl road">School Road</text>
+<text x="905" y="120" class="lbl trail">Ridge Trail</text>
+<!-- landmarks -->
+<g class="bld">
+  <rect x="700" y="130" width="100" height="55" rx="3" fill="#f3f3f3" stroke="#b55"/>
+  <path d="M742,142 h16 v10 h10 v16 h-10 v10 h-16 v-10 h-10 v-16 h10z" fill="#d33"/>
+  <rect x="300" y="395" width="80" height="45" rx="3" fill="#e8e1d6" stroke="#8a7a66"/>
+  <rect x="380" y="330" width="60" height="40" rx="3" fill="#e8e1d6" stroke="#8a7a66"/>
+  <rect x="560" y="330" width="60" height="40" rx="3" fill="#f6e6d0" stroke="#a87b44"/>
+  <rect x="640" y="395" width="60" height="40" rx="3" fill="#dde3ee" stroke="#5a6b8c"/>
+  <rect x="410" y="395" width="70" height="40" rx="3" fill="#efe6c9" stroke="#8c7a3b"/>
+  <rect x="540" y="580" width="110" height="50" rx="3" fill="#e9e0ef" stroke="#7a5b8c"/>
+  <circle cx="500" cy="380" r="16" fill="#f5f5ef" stroke="#999"/>
+  <circle cx="975" cy="40" r="7" fill="#a07a4f"/>
+</g>
+<g class="houses" fill="#d9cfc0" stroke="#9c8f7d">
+  
+  <rect x="905" y="300" width="20" height="16" rx="2"/>
+  <rect x="935" y="300" width="20" height="16" rx="2"/>
+  <rect x="905" y="345" width="20" height="16" rx="2"/>
+  <rect x="935" y="345" width="20" height="16" rx="2"/>
+  <rect x="965" y="345" width="20" height="16" rx="2"/>
+  <rect x="905" y="420" width="20" height="16" rx="2"/>
+  <rect x="935" y="420" width="20" height="16" rx="2"/>
+  <rect x="965" y="420" width="20" height="16" rx="2"/>
+  <rect x="905" y="470" width="20" height="16" rx="2"/>
+  <rect x="935" y="470" width="20" height="16" rx="2"/>
+  <rect x="905" y="520" width="20" height="16" rx="2"/>
+  <rect x="935" y="520" width="20" height="16" rx="2"/>
+  <rect x="965" y="520" width="20" height="16" rx="2"/>
+  <rect x="905" y="600" width="20" height="16" rx="2"/>
+  <rect x="935" y="600" width="20" height="16" rx="2"/>
+  
+  <rect x="60" y="410" width="18" height="15" rx="2"/>
+  <rect x="85" y="410" width="18" height="15" rx="2"/>
+  <rect x="60" y="450" width="18" height="15" rx="2"/>
+  <rect x="85" y="450" width="18" height="15" rx="2"/>
+  <rect x="60" y="500" width="18" height="15" rx="2"/>
+  <rect x="85" y="500" width="18" height="15" rx="2"/>
+  <rect x="60" y="550" width="18" height="15" rx="2"/>
+  <rect x="85" y="550" width="18" height="15" rx="2"/>
+  <rect x="60" y="600" width="18" height="15" rx="2"/>
+  <rect x="85" y="600" width="18" height="15" rx="2"/>
+  <rect x="150" y="470" width="18" height="15" rx="2"/>
+  <rect x="150" y="520" width="18" height="15" rx="2"/>
+  <rect x="150" y="580" width="18" height="15" rx="2"/>
+</g>
+<g class="lbl">
+  <text x="750" y="124" text-anchor="middle" class="lbl strong">Medical Centre</text>
+  <text x="340" y="455" text-anchor="middle">Granite Gym</text>
+  <text x="410" y="325" text-anchor="middle">The Rusty Crampon</text>
+  <text x="590" y="325" text-anchor="middle">Cobble's Bakery</text>
+  <text x="670" y="450" text-anchor="middle">Sheriff's Office</text>
+  <text x="445" y="450" text-anchor="middle">Library</text>
+  <text x="595" y="645" text-anchor="middle">Cypher Creek School</text>
+  <text x="500" y="410" text-anchor="middle">Town Square</text>
+  <text x="935" y="290" text-anchor="middle">Pinecrest Estate</text>
+  <text x="80" y="398" text-anchor="middle">Old Mill</text>
+  <text x="960" y="62" text-anchor="end">Lookout Peak</text>
+</g>
+    <polyline points="878.5,470.5 880.4,461.5 879.3,454.4 881.0,447.5 881.2,442.6 880.4,433.1 880.7,426.6 880.4,420.1 880.2,413.6 878.7,407.3 880.2,398.7 880.5,392.4 880.9,384.7 881.1,378.7 879.3,369.1 878.9,363.6 879.4,356.5 880.6,349.5 880.4,343.5 880.0,334.6 880.0,328.9 880.4,320.1 880.8,312.2 881.2,308.1 881.3,300.1 881.0,291.6 880.5,284.5 881.1,279.2 878.7,270.4 879.9,265.4 881.0,256.0 878.6,249.9 880.7,243.1 879.3,235.0 880.4,227.3 879.8,220.5 879.1,215.2 879.2,206.3 880.9,201.2 873.5,198.7 864.8,199.0 856.9,199.1 849.9,199.7 844.9,200.9 838.0,199.2 828.3,199.5 820.7,200.1 816.3,199.8 806.8,199.9 802.1,198.9 794.4,200.2 786.2,201.1 779.2,198.6 770.8,200.9 764.5,199.9 756.0,200.0 750.1,198.6 751.6,192.2 750.0,185.0" fill="none" stroke="#ff5a1f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg></a>
+  <div class="mut" style="margin-top:6px">&#128079; 7 kudos</div>
+</div><div class="card">
+  <div class="act-head">
+    <img class="av" src="/media/avatars/seed_ivy.png" alt="">
+    <div><a href="/trekkie/athlete/ivy_cycles"><b>Ivy Sterling</b></a>
+      <div class="mut">22 Oct 2026 at 07:06 &middot; 🚴 Ride</div></div>
+  </div>
+  <div class="act-title"><a style="color:#fff" href="/trekkie/activity/47">Commute</a></div>
+  <div class="stats">
+    <div class="stat"><b>1.06 km</b><span>Distance</span></div>
+    <div class="stat"><b>2m 50s</b><span>Time</span></div>
+    <div class="stat"><b>22.4 km/h</b><span>Speed</span></div>
+  </div>
+  <a href="/trekkie/activity/47"><svg class="townmap" viewBox="0 0 1000 700" style="margin-top:10px;max-height:260px">
+    
+<rect x="0" y="0" width="1000" height="700" fill="#dfe8d2"/>
+<polygon points="760,0 1000,0 1000,170 960,120 920,150 880,90 830,110" fill="#c9d3c3"/>
+<polygon points="860,0 1000,0 1000,90 950,50 905,70" fill="#b8c3b2"/>
+<polygon points="960,0 1000,0 1000,40 985,25" fill="#f4f7fb"/>
+<ellipse cx="160" cy="130" rx="110" ry="65" fill="#9cc9e6" stroke="#7fb3d5" stroke-width="2"/>
+<text x="160" y="134" text-anchor="middle" class="lbl water">Lake Lockbox</text>
+<path d="M0,300 C200,280 320,250 500,270 S800,320 1000,290" fill="none" stroke="#8cbfe0" stroke-width="16" stroke-linecap="round"/>
+<text x="230" y="282" class="lbl water" transform="rotate(-6 230 282)">Cypher Creek</text>
+<!-- roads -->
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#c4c4b8" stroke-width="13">
+    <path d="M120,380 L880,380"/><path d="M500,30 L500,680"/><path d="M270,200 L880,200"/>
+    <path d="M880,200 L880,640"/><path d="M120,380 L120,650"/><path d="M500,560 L880,560"/>
+  </g>
+  <g stroke="#ffffff" stroke-width="9">
+    <path d="M120,380 L880,380"/><path d="M500,30 L500,680"/><path d="M270,200 L880,200"/>
+    <path d="M880,200 L880,640"/><path d="M120,380 L120,650"/><path d="M500,560 L880,560"/>
+  </g>
+  <path d="M880,200 C920,150 930,90 975,40" stroke="#a07a4f" stroke-width="3" stroke-dasharray="7 5"/>
+  <ellipse cx="160" cy="130" rx="128" ry="82" stroke="#a07a4f" stroke-width="3" stroke-dasharray="7 5"/>
+</g>
+<text x="300" y="374" class="lbl road">High Street</text>
+<text x="508" y="120" class="lbl road" transform="rotate(90 508 120)">Main Road</text>
+<text x="600" y="194" class="lbl road">Clinic Road</text>
+<text x="888" y="470" class="lbl road" transform="rotate(90 888 470)">Pinecrest Avenue</text>
+<text x="128" y="520" class="lbl road" transform="rotate(90 128 520)">Old Mill Lane</text>
+<text x="640" y="554" class="lbl road">School Road</text>
+<text x="905" y="120" class="lbl trail">Ridge Trail</text>
+<!-- landmarks -->
+<g class="bld">
+  <rect x="700" y="130" width="100" height="55" rx="3" fill="#f3f3f3" stroke="#b55"/>
+  <path d="M742,142 h16 v10 h10 v16 h-10 v10 h-16 v-10 h-10 v-16 h10z" fill="#d33"/>
+  <rect x="300" y="395" width="80" height="45" rx="3" fill="#e8e1d6" stroke="#8a7a66"/>
+  <rect x="380" y="330" width="60" height="40" rx="3" fill="#e8e1d6" stroke="#8a7a66"/>
+  <rect x="560" y="330" width="60" height="40" rx="3" fill="#f6e6d0" stroke="#a87b44"/>
+  <rect x="640" y="395" width="60" height="40" rx="3" fill="#dde3ee" stroke="#5a6b8c"/>
+  <rect x="410" y="395" width="70" height="40" rx="3" fill="#efe6c9" stroke="#8c7a3b"/>
+  <rect x="540" y="580" width="110" height="50" rx="3" fill="#e9e0ef" stroke="#7a5b8c"/>
+  <circle cx="500" cy="380" r="16" fill="#f5f5ef" stroke="#999"/>
+  <circle cx="975" cy="40" r="7" fill="#a07a4f"/>
+</g>
+<g class="houses" fill="#d9cfc0" stroke="#9c8f7d">
+  
+  <rect x="905" y="300" width="20" height="16" rx="2"/>
+  <rect x="935" y="300" width="20" height="16" rx="2"/>
+  <rect x="905" y="345" width="20" height="16" rx="2"/>
+  <rect x="935" y="345" width="20" height="16" rx="2"/>
+  <rect x="965" y="345" width="20" height="16" rx="2"/>
+  <rect x="905" y="420" width="20" height="16" rx="2"/>
+  <rect x="935" y="420" width="20" height="16" rx="2"/>
+  <rect x="965" y="420" width="20" height="16" rx="2"/>
+  <rect x="905" y="470" width="20" height="16" rx="2"/>
+  <rect x="935" y="470" width="20" height="16" rx="2"/>
+  <rect x="905" y="520" width="20" height="16" rx="2"/>
+  <rect x="935" y="520" width="20" height="16" rx="2"/>
+  <rect x="965" y="520" width="20" height="16" rx="2"/>
+  <rect x="905" y="600" width="20" height="16" rx="2"/>
+  <rect x="935" y="600" width="20" height="16" rx="2"/>
+  
+  <rect x="60" y="410" width="18" height="15" rx="2"/>
+  <rect x="85" y="410" width="18" height="15" rx="2"/>
+  <rect x="60" y="450" width="18" height="15" rx="2"/>
+  <rect x="85" y="450" width="18" height="15" rx="2"/>
+  <rect x="60" y="500" width="18" height="15" rx="2"/>
+  <rect x="85" y="500" width="18" height="15" rx="2"/>
+  <rect x="60" y="550" width="18" height="15" rx="2"/>
+  <rect x="85" y="550" width="18" height="15" rx="2"/>
+  <rect x="60" y="600" width="18" height="15" rx="2"/>
+  <rect x="85" y="600" width="18" height="15" rx="2"/>
+  <rect x="150" y="470" width="18" height="15" rx="2"/>
+  <rect x="150" y="520" width="18" height="15" rx="2"/>
+  <rect x="150" y="580" width="18" height="15" rx="2"/>
+</g>
+<g class="lbl">
+  <text x="750" y="124" text-anchor="middle" class="lbl strong">Medical Centre</text>
+  <text x="340" y="455" text-anchor="middle">Granite Gym</text>
+  <text x="410" y="325" text-anchor="middle">The Rusty Crampon</text>
+  <text x="590" y="325" text-anchor="middle">Cobble's Bakery</text>
+  <text x="670" y="450" text-anchor="middle">Sheriff's Office</text>
+  <text x="445" y="450" text-anchor="middle">Library</text>
+  <text x="595" y="645" text-anchor="middle">Cypher Creek School</text>
+  <text x="500" y="410" text-anchor="middle">Town Square</text>
+  <text x="935" y="290" text-anchor="middle">Pinecrest Estate</text>
+  <text x="80" y="398" text-anchor="middle">Old Mill</text>
+  <text x="960" y="62" text-anchor="end">Lookout Peak</text>
+</g>
+    <polyline points="879.8,470.7 879.5,464.2 880.1,455.9 880.7,447.7 879.9,442.9 880.9,433.7 879.4,428.5 880.0,419.4 880.1,412.6 881.3,406.6 879.7,398.4 880.8,390.6 879.1,385.7 880.9,376.8 879.9,371.6 880.4,363.5 881.5,355.9 881.0,349.8 881.5,342.6 879.3,336.4 880.7,327.5 879.3,322.1 880.8,314.6 881.5,305.7 880.1,298.7 878.9,291.9 880.4,284.2 880.6,278.5 881.0,270.3 879.9,264.4 878.9,256.9 879.9,249.9 880.9,242.8 878.6,234.0 878.6,228.9 880.7,220.1 881.2,213.4 878.6,207.0 881.1,201.3 871.6,200.9 866.0,199.8 858.5,200.4 850.5,200.1 844.9,200.0 835.3,201.3 829.2,200.8 823.6,200.5 813.5,201.0 809.3,198.4 800.0,199.7 791.8,199.9 786.9,200.8 779.5,200.6 771.7,199.2 764.4,199.9 756.4,199.5 749.8,200.6 748.9,193.0 750.0,185.0" fill="none" stroke="#ff5a1f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg></a>
+  <div class="mut" style="margin-top:6px">&#128079; 5 kudos</div>
+</div><div class="card">
+  <div class="act-head">
+    <img class="av" src="/media/avatars/seed_ivy.png" alt="">
+    <div><a href="/trekkie/athlete/ivy_cycles"><b>Ivy Sterling</b></a>
+      <div class="mut">21 Oct 2026 at 07:49 &middot; 🚴 Ride</div></div>
+  </div>
+  <div class="act-title"><a style="color:#fff" href="/trekkie/activity/46">Commute</a></div>
+  <div class="stats">
+    <div class="stat"><b>1.05 km</b><span>Distance</span></div>
+    <div class="stat"><b>2m 53s</b><span>Time</span></div>
+    <div class="stat"><b>21.9 km/h</b><span>Speed</span></div>
+  </div>
+  <a href="/trekkie/activity/46"><svg class="townmap" viewBox="0 0 1000 700" style="margin-top:10px;max-height:260px">
+    
+<rect x="0" y="0" width="1000" height="700" fill="#dfe8d2"/>
+<polygon points="760,0 1000,0 1000,170 960,120 920,150 880,90 830,110" fill="#c9d3c3"/>
+<polygon points="860,0 1000,0 1000,90 950,50 905,70" fill="#b8c3b2"/>
+<polygon points="960,0 1000,0 1000,40 985,25" fill="#f4f7fb"/>
+<ellipse cx="160" cy="130" rx="110" ry="65" fill="#9cc9e6" stroke="#7fb3d5" stroke-width="2"/>
+<text x="160" y="134" text-anchor="middle" class="lbl water">Lake Lockbox</text>
+<path d="M0,300 C200,280 320,250 500,270 S800,320 1000,290" fill="none" stroke="#8cbfe0" stroke-width="16" stroke-linecap="round"/>
+<text x="230" y="282" class="lbl water" transform="rotate(-6 230 282)">Cypher Creek</text>
+<!-- roads -->
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#c4c4b8" stroke-width="13">
+    <path d="M120,380 L880,380"/><path d="M500,30 L500,680"/><path d="M270,200 L880,200"/>
+    <path d="M880,200 L880,640"/><path d="M120,380 L120,650"/><path d="M500,560 L880,560"/>
+  </g>
+  <g stroke="#ffffff" stroke-width="9">
+    <path d="M120,380 L880,380"/><path d="M500,30 L500,680"/><path d="M270,200 L880,200"/>
+    <path d="M880,200 L880,640"/><path d="M120,380 L120,650"/><path d="M500,560 L880,560"/>
+  </g>
+  <path d="M880,200 C920,150 930,90 975,40" stroke="#a07a4f" stroke-width="3" stroke-dasharray="7 5"/>
+  <ellipse cx="160" cy="130" rx="128" ry="82" stroke="#a07a4f" stroke-width="3" stroke-dasharray="7 5"/>
+</g>
+<text x="300" y="374" class="lbl road">High Street</text>
+<text x="508" y="120" class="lbl road" transform="rotate(90 508 120)">Main Road</text>
+<text x="600" y="194" class="lbl road">Clinic Road</text>
+<text x="888" y="470" class="lbl road" transform="rotate(90 888 470)">Pinecrest Avenue</text>
+<text x="128" y="520" class="lbl road" transform="rotate(90 128 520)">Old Mill Lane</text>
+<text x="640" y="554" class="lbl road">School Road</text>
+<text x="905" y="120" class="lbl trail">Ridge Trail</text>
+<!-- landmarks -->
+<g class="bld">
+  <rect x="700" y="130" width="100" height="55" rx="3" fill="#f3f3f3" stroke="#b55"/>
+  <path d="M742,142 h16 v10 h10 v16 h-10 v10 h-16 v-10 h-10 v-16 h10z" fill="#d33"/>
+  <rect x="300" y="395" width="80" height="45" rx="3" fill="#e8e1d6" stroke="#8a7a66"/>
+  <rect x="380" y="330" width="60" height="40" rx="3" fill="#e8e1d6" stroke="#8a7a66"/>
+  <rect x="560" y="330" width="60" height="40" rx="3" fill="#f6e6d0" stroke="#a87b44"/>
+  <rect x="640" y="395" width="60" height="40" rx="3" fill="#dde3ee" stroke="#5a6b8c"/>
+  <rect x="410" y="395" width="70" height="40" rx="3" fill="#efe6c9" stroke="#8c7a3b"/>
+  <rect x="540" y="580" width="110" height="50" rx="3" fill="#e9e0ef" stroke="#7a5b8c"/>
+  <circle cx="500" cy="380" r="16" fill="#f5f5ef" stroke="#999"/>
+  <circle cx="975" cy="40" r="7" fill="#a07a4f"/>
+</g>
+<g class="houses" fill="#d9cfc0" stroke="#9c8f7d">
+  
+  <rect x="905" y="300" width="20" height="16" rx="2"/>
+  <rect x="935" y="300" width="20" height="16" rx="2"/>
+  <rect x="905" y="345" width="20" height="16" rx="2"/>
+  <rect x="935" y="345" width="20" height="16" rx="2"/>
+  <rect x="965" y="345" width="20" height="16" rx="2"/>
+  <rect x="905" y="420" width="20" height="16" rx="2"/>
+  <rect x="935" y="420" width="20" height="16" rx="2"/>
+  <rect x="965" y="420" width="20" height="16" rx="2"/>
+  <rect x="905" y="470" width="20" height="16" rx="2"/>
+  <rect x="935" y="470" width="20" height="16" rx="2"/>
+  <rect x="905" y="520" width="20" height="16" rx="2"/>
+  <rect x="935" y="520" width="20" height="16" rx="2"/>
+  <rect x="965" y="520" width="20" height="16" rx="2"/>
+  <rect x="905" y="600" width="20" height="16" rx="2"/>
+  <rect x="935" y="600" width="20" height="16" rx="2"/>
+  
+  <rect x="60" y="410" width="18" height="15" rx="2"/>
+  <rect x="85" y="410" width="18" height="15" rx="2"/>
+  <rect x="60" y="450" width="18" height="15" rx="2"/>
+  <rect x="85" y="450" width="18" height="15" rx="2"/>
+  <rect x="60" y="500" width="18" height="15" rx="2"/>
+  <rect x="85" y="500" width="18" height="15" rx="2"/>
+  <rect x="60" y="550" width="18" height="15" rx="2"/>
+  <rect x="85" y="550" width="18" height="15" rx="2"/>
+  <rect x="60" y="600" width="18" height="15" rx="2"/>
+  <rect x="85" y="600" width="18" height="15" rx="2"/>
+  <rect x="150" y="470" width="18" height="15" rx="2"/>
+  <rect x="150" y="520" width="18" height="15" rx="2"/>
+  <rect x="150" y="580" width="18" height="15" rx="2"/>
+</g>
+<g class="lbl">
+  <text x="750" y="124" text-anchor="middle" class="lbl strong">Medical Centre</text>
+  <text x="340" y="455" text-anchor="middle">Granite Gym</text>
+  <text x="410" y="325" text-anchor="middle">The Rusty Crampon</text>
+  <text x="590" y="325" text-anchor="middle">Cobble's Bakery</text>
+  <text x="670" y="450" text-anchor="middle">Sheriff's Office</text>
+  <text x="445" y="450" text-anchor="middle">Library</text>
+  <text x="595" y="645" text-anchor="middle">Cypher Creek School</text>
+  <text x="500" y="410" text-anchor="middle">Town Square</text>
+  <text x="935" y="290" text-anchor="middle">Pinecrest Estate</text>
+  <text x="80" y="398" text-anchor="middle">Old Mill</text>
+  <text x="960" y="62" text-anchor="end">Lookout Peak</text>
+</g>
+    <polyline points="878.9,468.9 879.0,462.2 878.8,454.8 879.6,448.7 880.1,442.5 879.2,435.7 879.0,427.8 879.4,421.7 878.5,411.9 881.3,406.8 881.3,399.9 879.3,391.3 879.8,384.4 879.7,377.0 881.6,369.0 879.7,362.0 879.3,354.7 881.5,348.9 879.4,342.9 879.8,335.2 879.1,329.2 879.1,321.1 878.7,314.6 879.2,305.9 879.6,300.1 881.1,291.1 880.6,284.5 879.3,277.7 879.5,270.4 879.1,265.1 879.9,256.5 880.2,249.8 880.5,242.2 881.5,235.3 878.4,228.4 879.0,222.1 878.7,215.8 880.8,208.1 880.6,201.3 874.1,198.4 867.0,200.4 859.5,200.8 850.5,200.5 843.6,199.1 835.3,199.4 830.4,198.9 820.7,201.1 813.5,201.2 807.9,200.2 801.7,201.1 793.1,198.4 786.0,198.5 777.5,201.4 773.0,199.5 765.7,199.7 757.0,200.2 750.5,201.5 748.9,193.2 750.0,185.0" fill="none" stroke="#ff5a1f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg></a>
+  <div class="mut" style="margin-top:6px">&#128079; 11 kudos</div>
+</div></div>
+  <div>
+    <div class="card" style="text-align:center">
+      <img class="av big" src="/media/avatars/seed_ivy.png" alt="">
+      <h2 style="margin:10px 0 2px">ivy_cycles</h2>
+      <div class="mut">Ivy Sterling</div>
+      <div class="mut">&#128205; Cypher Creek</div>
+      <p style="margin:10px 0 0">Cycling commuter. Rain or shine.</p>
+    </div>
+    <div class="card"><h3>Totals</h3><div class="stats">
+      <div class="stat"><b>6</b><span>Activities</span></div>
+      <div class="stat"><b>6.3 km</b><span>Distance</span></div></div>
+      <div class="mut" style="margin-top:8px">Member since February 2022</div></div>
+  </div>
+</div>
+</div>
+<footer>Trekkie &copy; 2026 &middot; Every step counts &middot; Activities are public by default</footer>
+</body></html>
