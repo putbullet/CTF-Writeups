@@ -1,12 +1,12 @@
 # 🕵️ Day 14 – The Pickpocket
 
-| | |
-|---|---|
-| **TryHackMe Room** | The Pickpocket |
-| **Category** | Malware Awareness |
-| **Difficulty** | 🟢 Easy |
-| **Estimated Time** | 30 minutes |
-| **Status** | ✅ Completed |
+|                    |                   |
+| ------------------ | ----------------- |
+| **TryHackMe Room** | [The Pickpocket](https://tryhackme.com/room/malwareawareness-aoc2026-593d0b1e31) |
+| **Category**       | Malware Awareness |
+| **Difficulty**     | 🟢 Easy           |
+| **Estimated Time** | 30 minutes        |
+| **Status**         | ✅ Completed      |
 
 ---
 
@@ -37,18 +37,18 @@ These malicious programs are designed to collect sensitive information from a vi
 
 ### Common Types
 
-| Malware Type | Description |
-|---|---|
-| 🐴 **Trojan** | Pretends to be legitimate software to trick users into running it |
-| 👁️ **Spyware** | Secretly monitors users and collects information |
-| 🔑 **Infostealer** | A type of spyware specifically designed to steal sensitive information |
+| Malware Type       | Description |
+| ------------------ | ---------------------------------------------------------------------- |
+| 🐴 **Trojan**      | Pretends to be legitimate software to trick users into running it. |
+| 👁️ **Spyware**    | Secretly monitors users and collects information. |
+| 🔑 **Infostealer** | A type of spyware specifically designed to steal sensitive information. |
 
 **An infostealer may target:**
 
-- 🔐 Saved browser passwords
-- 🍪 Cookies and session information
-- 🧑 Personal information
-- 📄 Other sensitive data stored on the computer
+- 🔐 Saved browser passwords.
+- 🍪 Cookies and session information.
+- 🧑 Personal information.
+- 📄 Other sensitive data stored on the computer.
 
 ---
 
@@ -56,18 +56,18 @@ These malicious programs are designed to collect sensitive information from a vi
 
 Infostealers commonly spread through:
 
-- 💿 Cracked software and pirated applications
-- 📥 Fake software downloads
-- 📢 Malicious advertisements and search results
-- 📧 Suspicious email attachments and links
+- 💿 Cracked software and pirated applications.
+- 📥 Fake software downloads.
+- 📢 Malicious advertisements and search results.
+- 📧 Suspicious email attachments and links.
 
 > ⚠️ Users should be careful about what they download and execute, especially when software comes from unknown sources.
 
 ### Why Are Browser-Saved Passwords at Risk?
 
-Browsers encrypt saved passwords, but the information and the means needed to decrypt it are stored **on the same computer**.
+Browsers encrypt saved passwords, but the information and the means needed to decrypt them are stored on the same computer.
 
-> 🚨 If malware runs with the victim's user permissions, it may be able to access the browser's stored data and encryption keys. This means that browser password encryption alone is **not enough** to protect credentials from malware already running on the machine.
+> 🚨 If malware runs with the victim's user permissions, it may be able to access the browser's stored data and encryption keys. This means browser password encryption alone is not enough to protect credentials from malware already running on the machine.
 
 ### How to Protect Yourself
 
@@ -85,7 +85,7 @@ Browsers encrypt saved passwords, but the information and the means needed to de
 
 The practical exercise takes place directly inside the TryHackMe Ubuntu VNC environment.
 
-> ℹ️ The provided tool is a **safe demonstration** that simulates how an infostealer can retrieve saved browser credentials.
+> ℹ️ The provided tool is a safe demonstration that simulates how an infostealer can retrieve saved browser credentials.
 
 ### Step 1 – Navigate to the Recovered Tool Directory
 
@@ -114,7 +114,9 @@ This displays the files available in the directory, including:
 
 > 🚨 The script displays **four saved browser logins**, including their usernames and passwords. This demonstrates how an infostealer can expose credentials stored by a browser.
 
-📸 **Screenshot 1 – Browser credential extraction**
+**📸 Screenshot 1 – Browser credential extraction**
+
+![Browser credential extraction](./lab_screen.png)
 
 ### Step 4 – Target the Password Manager Vault
 
@@ -124,9 +126,11 @@ Next, we run the tool against the password manager vault:
 ./peek-passwords.sh --target vault
 ```
 
-> ✅ Unlike the previous command, this attempt does **not** retrieve any credentials. The password manager vault is locked and protected by a master password that is not stored in an accessible form on the machine.
+> ✅ Unlike the previous command, this attempt does **not** retrieve any credentials. The password manager vault is locked and the tool cannot access its contents.
 
-📸 **Screenshot 2 – Password manager vault access attempt**
+**📸 Screenshot 2 – Password manager vault access attempt**
+
+![Password manager vault access attempt](./screen_vault_target.png)
 
 > 💡 This demonstrates the difference between browser-saved credentials and a separately protected password manager vault.
 
@@ -136,10 +140,10 @@ Next, we run the tool against the password manager vault:
 
 | # | Question | Answer |
 |---|---|---|
-| 1 | What did the simulated infostealer retrieve from the browser? | `Four saved logins` |
-| 2 | When pointed at the password manager vault, what did it manage to steal? | `Nothing` |
+| 1 | What did the simulated infostealer retrieve from the browser? | Four saved logins |
+| 2 | When pointed at the password manager vault, what did it manage to steal? | Nothing |
 
-**Flag:**
+### 🏁 Flag
 
 ```text
 THM{y0ur_br0ws3r_sp1lls_secr3ts}
