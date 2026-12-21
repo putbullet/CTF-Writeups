@@ -149,7 +149,6 @@ cat /root/flag.txt
 ```
 
 
-> ⚠️ Note: the source document has this flag as a placeholder rather than the actual captured value — swap it in once you have it.
 
 ---
 
