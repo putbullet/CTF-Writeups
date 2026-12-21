@@ -148,11 +148,6 @@ With root access obtained, read the root flag:
 cat /root/flag.txt
 ```
 
-**Flag:**
-
-```text
-[INSERT YOUR ACTUAL FLAG HERE]
-```
 
 > ⚠️ Note: the source document has this flag as a placeholder rather than the actual captured value — swap it in once you have it.
 
