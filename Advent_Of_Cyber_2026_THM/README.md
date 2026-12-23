@@ -51,8 +51,19 @@ This repository documents my journey through Advent of Cyber 2026. Each writeup 
 | Day 11 | [Say the Magic Words](https://tryhackme.com/room/promptinjection-aoc2026-t66h53dwa0) | AI Security – Prompt Injection | 🟢 Easy | ✅ Completed |
 | Day 12 | [Last Cookie Standing](https://tryhackme.com/room/raceconditions-aoc2026-k7m4qz9x2p) | Web Security – Race Conditions | 🟢 Easy | ✅ Completed |
 | Day 13 | [Neighbourhood Watch](https://tryhackme.com/room/socfundamentals-aoc2026-ta70kvk9k1) | Blue Team – SOC Fundamentals | 🟢 Easy | ✅ Completed |
+| Day 14 | The Pickpocket | Malware Awareness – Infostealers | 🟢 Easy | ✅ Completed |
+| Day 15 | [Who Turned Out the Lights?](https://tryhackme.com/room/networktrafficanalysis-aoc2026-f9nsphgbrg) | Network Traffic Analysis – Wireshark | 🟢 Easy | ✅ Completed |
+| Day 16 | — | Linux Authentication & SSH Brute-Force Investigation | — | ✅ Completed |
+| Day 17 | Digital Forensics | File Repair, EXIF Metadata & Hidden Data | — | ✅ Completed |
+| Day 18 | Living Off the Land (LOTL) | Windows Sysmon Logs & LOLBins | 🟢 Easy | ✅ Completed |
+| Day 19 | Red Team Foundation | Authorised Testing & Scope | 🟢 Beginner | ✅ Completed |
+| Day 20 | Casing the Joint | Network Security – Nmap & Port Knocking | 🟢 Easy | ✅ Completed |
+| Day 21 | The Final Stand Begins | Linux Privilege Escalation – CVE-2025-32463 | — | ✅ Completed |
+| Day 22 | [Booby-Trapped Invite](https://tryhackme.com/room/agenticai-aoc2026-...) | AI Security – Indirect Prompt Injection | 🟡 Medium | ✅ Completed |
+| Day 23 | [IAM Home Alone](https://tryhackme.com/room/awssecurity-aoc2026-qajqc5u42z) | Cloud Security – AWS IAM, S3 & Lambda | — | ✅ Completed |
+| **Day 24** | **Grand Finale** | **Final Challenge** | — | ⏳ In Progress |
 
-> 📝 *The progress table will be updated as I complete more challenges.*
+> 📝 The progress table tracks the daily challenges and side quests completed throughout Advent of Cyber 2026.
 
 ---
 
@@ -75,7 +86,19 @@ Advent_Of_Cyber_2026_THM/
 │
 ├── ...
 │
-└── Day_23/
+├── Day_22/
+│   └── README.md
+│
+├── Day_23/
+│   ├── README.md
+│   ├── 6_users.png
+│   ├── lambda_flag_test.png
+│   ├── lambda_json_change.png
+│   ├── ops_access_txt.png
+│   ├── password_txt.png
+│   └── task3.png
+│
+└── Day_24/
     └── README.md
 ```
 
